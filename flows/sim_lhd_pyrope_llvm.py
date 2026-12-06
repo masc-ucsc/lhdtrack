@@ -4,7 +4,7 @@ from sim_lhd_pyrope import run as run_source
 
 NAME = "sim_lhd_pyrope_llvm"
 KIND = "sim"
-NEEDS = ("lhd",)
+NEEDS = ("lhd", "lhd_simrt")
 USES_TECH = False
 
 

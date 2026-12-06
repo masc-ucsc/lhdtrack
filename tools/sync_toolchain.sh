@@ -36,6 +36,12 @@ stage() {
 
 echo "staging binaries into $OUT/bin"
 stage lhd       lhd
+# Older LiveHD pins provide the generated simulator instead of lhd_simrt.
+if simrt=$(find_runfile lhd_simrt 2>/dev/null); then
+  ln -sfn "$simrt" "$OUT/bin/lhd_simrt"
+else
+  rm -f "$OUT/bin/lhd_simrt"
+fi
 stage yosys     yosys
 stage yosys_slang slang.so
 # The @yosys executable owns the exact ABC helper its `abc` pass invokes.
@@ -192,6 +198,11 @@ for name, args in VERSION_ARGS.items():
     if os.path.exists(path):
         tools[name] = os.path.realpath(path)
         versions[name] = first_line(name, args)
+
+simrt = os.path.join(bindir, "lhd_simrt")
+if os.path.exists(simrt):
+    tools["lhd_simrt"] = os.path.realpath(simrt)
+    versions["lhd_simrt"] = f"sha256:{sha256(simrt)[:16]}"
 
 # A plugin is not executable, so its content hash is its exact version.  It is
 # recorded separately from Yosys because either half changing invalidates a

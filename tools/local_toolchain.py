@@ -37,6 +37,7 @@ TOOLS = {
     "make":      (["--version"], ["/usr/bin/make"]),
     "cxx":       (["--version"], ["/usr/bin/c++"]),
     "lhd":       (["version"],     ["../livehd/bazel-bin/lhd/lhd"]),
+    "lhd_simrt": ([],              ["../livehd/bazel-bin/lhd/lhd_simrt"]),
     "yosys":     (["-V"],          ["/opt/homebrew/bin/yosys", "/usr/local/bin/yosys"]),
     "abc":       (["-h"],          ["/opt/homebrew/bin/yosys-abc", "/usr/local/bin/yosys-abc"]),
     "verilator": (["--version"],   ["/opt/homebrew/bin/verilator", "/usr/local/bin/verilator"]),
@@ -50,7 +51,7 @@ TOOLS = {
 # `lhd` is searched in the LiveHD checkout FIRST. A copy of lhd on PATH is
 # usually an older build, and benchmarking last week's compiler while reporting
 # today's date is worse than not running at all. Everything else prefers PATH.
-CHECKOUT_FIRST = {"lhd"}
+CHECKOUT_FIRST = {"lhd", "lhd_simrt"}
 
 
 def find(name: str, extra: list[str], root: Path) -> Path | None:
@@ -150,7 +151,7 @@ def main() -> int:
             link.unlink()
         link.symlink_to(path)
         bins[name] = str(path)
-        versions[name] = version_of(path, vargs)
+        versions[name] = version_of(path, vargs) if vargs else f"sha256:{sha256(path)[:16]}"
         print(f"  {name:<10} {versions[name][:78]}")
 
     slang_env = os.environ.get("YOSYS_SLANG", "")

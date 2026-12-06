@@ -116,18 +116,7 @@ def run_lhd_sim(
     ctx: FlowContext, design_input: str, tb: Path, *, validation_only: bool = False,
     backend: str = "slop", direct_compile_timing: bool = False, engine: str | None = None,
 ) -> dict:
-    """The `lhd sim` half of a simulation row: setup / cc / exec.
-
-    THE TIME SPLIT MATTERS. `--setup-only` writes driver sources and, for LLVM,
-    kernel objects. `--run-only` completes host compilation/linking, rebuilds
-    drv.bin and runs it. The binary is re-run separately to measure simulation
-    alone; subtracting its best execution from run-only estimates compile time.
-    With direct_compile_timing, sim.compile_only stops run-only after linking;
-    its measured time is compilation, with no execution subtraction.
-    Compare setup + compile across backends because object generation straddles
-    those stages differently. Verilog's separate elab stage also belongs in
-    the total cost of preparing and executing one simulation.
-    """
+    """Measure native setup and execution, or the generated driver's three legs."""
     lhd = ctx.tool("lhd")
     if backend not in ("slop", "llvm"):
         raise ValueError(f"unknown simulation backend: {backend}")
@@ -144,7 +133,7 @@ def run_lhd_sim(
     # private randomization policy can affect the checksum.
     sim_policy = [
         "--set", "sim.init_zero=true",
-        "--set", "sim.unknown_zero=true",
+        "--set", "compile.unknown_zero=true" if backend == "llvm" else "sim.unknown_zero=true",
         "--set", f"sim.tune.backend={backend}",
         "--set", "sim.tune.profile=off",
         "--set", f"lhd.jobs={build_jobs}",  # was sim.jobs (renamed)
@@ -154,13 +143,21 @@ def run_lhd_sim(
         "setup",
         [lhd, "sim", *inputs, "--setup-only", *sim_policy, "--workdir", "SW"],
     )
-    run = ctx.run(
-        "run",
-        [lhd, "sim", *inputs, "--run-only", "--arg", f"cycles={cycles}",
-         *sim_policy,
-         *(["--set", "sim.compile_only=true"] if direct_compile_timing else []),
-         "--diag-fmt", "pretty", "--workdir", "SW"],
-    )
+    if backend == "llvm":
+        execute = [
+            ctx.tool("lhd_simrt"), ctx.work / "SW" / "sim", f"+cycles={cycles}",
+            "--init-zero", "--no-checkpoint", "--set", "sim.unknown_zero=true",
+        ]
+        if validation_only:
+            run = ctx.run("run", execute)
+    else:
+        run = ctx.run(
+            "run",
+            [lhd, "sim", *inputs, "--run-only", "--arg", f"cycles={cycles}",
+             *sim_policy,
+             *(["--set", "sim.compile_only=true"] if direct_compile_timing else []),
+             "--diag-fmt", "pretty", "--workdir", "SW"],
+        )
 
     if validation_only:
         # Correctness needs one complete manifest-length execution. Performance
@@ -173,23 +170,17 @@ def run_lhd_sim(
                         "cycles": result.cycles, "checksum": result.checksum,
                         "validation_only": True}}
 
-    drv = ctx.work / "SW" / "sim" / "drv.bin"
-    if not drv.exists():
-        raise FlowError(f"lhd sim built no driver at {drv}")
-    # `sim.init_zero=true` configures the driver invocation performed inside
-    # `lhd sim --run-only`; it is not baked into drv.bin.  The separately timed
-    # execution must carry the equivalent runtime switch or it silently falls
-    # back to seeded-random storage initialization and no longer matches the
-    # Verilator `--x-initial 0` contract above.
-    best, samples = ctx.run_best("exec", [drv, f"+cycles={cycles}", "--init-zero"])
-
-    # cc = the whole --run-only minus the simulation it also paid for. Clamped
-    # at zero: a negative value is only reachable if a stall landed in the lhd
-    # run and not in the re-run, and a negative compile time is worse than a
-    # zero one.
-    cc_ms = run.ms if direct_compile_timing else max(run.ms - best.ms, 0)
-    ctx.stage.time_ms["cc"] = cc_ms
-    ctx.stage.time_ms.pop("run", None)
+    if backend == "slop":
+        drv = ctx.work / "SW" / "sim" / "drv.bin"
+        if not drv.exists():
+            raise FlowError(f"lhd sim built no driver at {drv}")
+        execute = [drv, f"+cycles={cycles}", "--init-zero"]
+    best, samples = ctx.run_best("exec", execute)
+    compile_timing = "setup"
+    if backend == "slop":
+        ctx.stage.time_ms["cc"] = run.ms if direct_compile_timing else max(run.ms - best.ms, 0)
+        ctx.stage.time_ms.pop("run", None)
+        compile_timing = "direct" if direct_compile_timing else "execution-subtracted"
 
     result = parse_result(best.log, ctx.test.sim_marker)
     if result.cycles != cycles:
@@ -199,7 +190,7 @@ def run_lhd_sim(
             "backend": backend,
             **simulation_engine_metadata(ctx.work, setup.log, design_input),
             "build_jobs": build_jobs,
-            "compile_timing": "direct" if direct_compile_timing else "execution-subtracted",
+            "compile_timing": compile_timing,
             "cycles": cycles,
             "exec_ms": best.ms,
             "exec_samples_ms": samples,

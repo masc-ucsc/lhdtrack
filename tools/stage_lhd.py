@@ -10,7 +10,7 @@ under a running regression. This takes the middle road the hand-staged
 measurement) into a directory named by the binary's digest and git revision,
 then point `var/toolchain/toolchain.json` at it the way the eval tools expect:
 
-    bin.lhd / bin.lgcheck / bin.yosys2       inside the staged runfiles
+    bin.lhd / bin.lhd_simrt / bin.lgcheck / bin.yosys2
     env.lhd.RUNFILES_DIR                     the staged runfiles
     versions.lhd                             "livehd <rev>[+dirty] opt sha256:<16>"
     versions.lgcheck / versions.yosys2       sha256 of the staged scripts (lgcheck
@@ -123,6 +123,13 @@ def main() -> int:
     tc.setdefault("env", {})
     tc.setdefault("versions", {})
     tc["bin"]["lhd"] = str(dest / "lhd")
+    simrt = staged_runfiles / "_main" / "lhd" / "lhd_simrt"
+    if simrt.is_file():
+        tc["bin"]["lhd_simrt"] = str(simrt)
+        tc["versions"]["lhd_simrt"] = f"sha256:{sha16(simrt)}"
+    else:
+        tc["bin"].pop("lhd_simrt", None)
+        tc["versions"].pop("lhd_simrt", None)
     tc["bin"]["lgcheck"] = str(lgcheck)
     tc["bin"]["yosys2"] = str(yosys2)
     env_lhd = dict(tc["env"].get("lhd", {}))

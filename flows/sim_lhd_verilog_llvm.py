@@ -4,7 +4,7 @@ from sim_lhd_verilog import run as run_source
 
 NAME = "sim_lhd_verilog_llvm"
 KIND = "sim"
-NEEDS = ("lhd",)
+NEEDS = ("lhd", "lhd_simrt")
 USES_TECH = False
 
 

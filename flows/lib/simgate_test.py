@@ -15,29 +15,28 @@ class SimulationBackends(unittest.TestCase):
     def test_long_netlist_execution_does_not_enter_direct_compile_time(self):
         with TemporaryDirectory() as directory:
             work = Path(directory)
-            driver = work / "SW/sim/drv.bin"
-            driver.parent.mkdir(parents=True)
-            driver.touch()
             build_log = work / "build.log"
             build_log.write_text("simulator compiled; no testbench executed\n")
             execution_log = work / "exec.log"
             execution_log.write_text("LHDTRACK-DONE cycles=100 checksum=7\n")
             ctx = SimpleNamespace(
                 work=work, test=SimpleNamespace(sim_cycles=100, sim_marker="LHDTRACK-DONE"),
-                sim_build_jobs=32, tool=Mock(return_value=Path("/staged/lhd")),
+                sim_build_jobs=32, tool=lambda name: Path("/staged") / name,
                 run=Mock(return_value=SimpleNamespace(ms=125, log=build_log)),
                 run_best=Mock(return_value=(SimpleNamespace(ms=25000, log=execution_log),
                                             [25000, 25100, 25200])),
-                stage=SimpleNamespace(time_ms={"run": 125}),
+                stage=SimpleNamespace(time_ms={"setup": 125}),
             )
             result = run_lhd_sim(ctx, "lg:dut", work / "tb.prp", backend="llvm",
                                  direct_compile_timing=True)
-            self.assertEqual(ctx.stage.time_ms, {"cc": 125})
+            self.assertEqual(ctx.stage.time_ms, {"setup": 125})
             self.assertEqual(result["sim"]["exec_ms"], 25000)
             self.assertEqual(result["sim"]["checksum"], "7")
-            self.assertEqual(result["sim"]["compile_timing"], "direct")
-            self.assertNotIn("sim.compile_only=true", ctx.run.call_args_list[0].args[1])
-            self.assertIn("sim.compile_only=true", ctx.run.call_args_list[1].args[1])
+            self.assertEqual(result["sim"]["compile_timing"], "setup")
+            ctx.run.assert_called_once()
+            exec_args = ctx.run_best.call_args.args[1]
+            self.assertEqual(exec_args[:2], [Path("/staged/lhd_simrt"), work / "SW/sim"])
+            self.assertIn("--no-checkpoint", exec_args)
 
     def test_backend_selection_reaches_both_phases_and_exec_is_timed_separately(self):
         for backend in ("slop", "llvm"):
@@ -55,7 +54,7 @@ class SimulationBackends(unittest.TestCase):
                     tool=Mock(return_value=Path("/staged/lhd")),
                     run=Mock(return_value=SimpleNamespace(ms=125, log=log)),
                     run_best=Mock(return_value=(measured, [25, 30, 26])),
-                    stage=SimpleNamespace(time_ms={"run": 125}),
+                    stage=SimpleNamespace(time_ms={"setup" if backend == "llvm" else "run": 125}),
                 )
                 result = run_lhd_sim(ctx, "dut.prp", work / "tb.prp", backend=backend)
                 for call in ctx.run.call_args_list:
@@ -64,13 +63,15 @@ class SimulationBackends(unittest.TestCase):
                     self.assertIn("sim.tune.profile=off", argv)
                     self.assertIn("lhd.jobs=8", argv)
                     self.assertIn("sim.init_zero=true", argv)
-                    self.assertIn("sim.unknown_zero=true", argv)
+                    unknown_zero = "compile.unknown_zero=true" if backend == "llvm" else "sim.unknown_zero=true"
+                    self.assertIn(unknown_zero, argv)
                 self.assertIn("--init-zero", ctx.run_best.call_args.args[1])
                 self.assertEqual(result["sim"]["backend"], backend)
                 self.assertEqual(result["sim"]["build_jobs"], 8)
                 self.assertEqual(result["sim"]["exec_ms"], 25)
                 self.assertEqual(result["sim"]["exec_samples_ms"], [25, 30, 26])
-                self.assertEqual(ctx.stage.time_ms, {"cc": 100})
+                expected = {"setup": 125} if backend == "llvm" else {"cc": 100}
+                self.assertEqual(ctx.stage.time_ms, expected)
 
     def test_echoed_argv_and_other_markers_cannot_satisfy_the_checksum_contract(self):
         with TemporaryDirectory() as directory:
@@ -85,12 +86,10 @@ class SimulationBackends(unittest.TestCase):
 
 
 class CpropEngineSelector(unittest.TestCase):
-    """compile.cprop.engine rides BOTH `lhd sim` legs, from an argument or the environment."""
+    """compile.cprop.engine reaches setup from an argument or the environment."""
 
     def _run(self, directory, recipe=("pass.aegraph cost:sim",), **kwargs):
         work = Path(directory)
-        (work / "SW/sim").mkdir(parents=True)
-        (work / "SW/sim/drv.bin").touch()
         log = work / "exec.log"
         log.write_text("LHDTRACK-DONE cycles=100 checksum=7\n")
         setup = work / "setup.log"
@@ -111,7 +110,7 @@ class CpropEngineSelector(unittest.TestCase):
                 self.assertFalse([a for a in call.args[1] if str(a).startswith("compile.cprop.engine")])
             self.assertEqual(result["sim"]["cprop_engine"], "aegraph")
 
-    def test_argument_and_environment_reach_both_legs(self):
+    def test_argument_and_environment_reach_setup(self):
         for env, kwargs, want in (
             ({}, {"engine": "aegraph"}, "aegraph"),
             ({"LHDTRACK_CPROP_ENGINE": "aegraph+classic"}, {}, "aegraph+classic"),
