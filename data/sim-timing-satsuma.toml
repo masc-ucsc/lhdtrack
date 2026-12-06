@@ -1,0 +1,98 @@
+run_id = "20261205T140313"
+title = "2s-sim timing follow-up"
+method = "Each cell shows the median of six rounds on Satsuma. Each build ran first, second and third twice. The lhdtrack reruns cover eight execution outliers and three cold setup outliers. All use their recorded cycle counts and checksums. Each execution time is the fastest of three runs. Dino uses an empty workdir for cold setup and reuses it after a comment-only ALU edit for warm setup."
+finding = "All 585 statuses, cycle counts and checksums match the pre-change Satsuma runs. A separate 12-round check of Verilog add pinned both builds to one core and measured 158.2 ms at baseline and 157.9 ms after the fix. The generated tick loop skips checkpoint polling when checkpoints are disabled. With checkpoints enabled, it saves the local tick index only when a poll is due. Warm setup restores the lowered test roots and native DUTs directly. After the Dino comment edit all DUT and testbench objects were reused. Setup rewrote the invocation manifest with identical contents. Median testbench generation for that edit took 6.5 ms, compared with 1.8 ms at baseline. All 57 native lhdsuite simulations passed. Across 39 workloads timed four times per build on the same CPU, the median change in execution time was -0.3%. LiveHD executed 9 of 13 matched Verilog designs faster than Verilator. The median Verilator-to-LiveHD time ratio was 1.94×. A separate lhdsuite run on Satsuma compared 232893fe1 and 0aff1ff58 on all 18 incremental simulation targets. Both builds ran each design on the same CPUs. Median setup after a comment edit went from 42 to 39 ms, and setup after a semantic edit went from 1,564 to 1,546 ms. The archived Satsuma medians were 97.5 ms and 3,811 ms under a different host load. Every comment edit reproduced the cold image with zero generated files rewritten, and every semantic edit matched fresh simulation output."
+baseline_build = "livehd 91ef7129f+dirty opt sha256:a1112080320efc0c"
+previous_build = "livehd 91ef7129f+dirty opt sha256:f50d088440a724d0"
+fixed_build = "livehd 91ef7129f+dirty opt sha256:a71eca24e8a77825"
+
+[[cases]]
+test = "add_three_sgn"
+phase = "Pyrope execution"
+baseline = [295, 295, 295, 295, 295, 297]
+previous = [314, 314, 314, 315, 314, 314]
+fixed = [295, 295, 295, 295, 295, 295]
+
+[[cases]]
+test = "alpha_blend"
+phase = "Verilog execution"
+baseline = [299, 286, 281, 283, 283, 283]
+previous = [301, 301, 318, 303, 302, 301]
+fixed = [281, 281, 288, 282, 284, 281]
+
+[[cases]]
+test = "br_amba_axi_shrinker"
+phase = "Verilog execution"
+baseline = [903, 902, 904, 902, 901, 903]
+previous = [906, 906, 904, 904, 907, 903]
+fixed = [898, 905, 900, 901, 903, 900]
+
+[[cases]]
+test = "mul_three_sgn"
+phase = "Pyrope execution"
+baseline = [136, 136, 137, 137, 136, 136]
+previous = [145, 145, 146, 145, 145, 145]
+fixed = [136, 136, 136, 136, 136, 136]
+
+[[cases]]
+test = "add"
+phase = "Verilog execution"
+baseline = [151, 150, 149, 154, 158, 150]
+previous = [161, 160, 158, 158, 160, 161]
+fixed = [153, 157, 149, 157, 153, 155]
+
+[[cases]]
+test = "br_amba_atb_funnel"
+phase = "Pyrope execution"
+baseline = [394, 394, 394, 393, 394, 394]
+previous = [407, 407, 406, 406, 406, 409]
+fixed = [389, 390, 389, 389, 390, 390]
+
+[[cases]]
+test = "mul_three"
+phase = "Verilog execution"
+baseline = [331, 328, 332, 330, 332, 330]
+previous = [353, 351, 371, 351, 350, 350]
+fixed = [330, 332, 330, 329, 339, 330]
+
+[[cases]]
+test = "br_flow_fork_select_multihot"
+phase = "Pyrope execution"
+baseline = [548, 548, 549, 548, 548, 548]
+previous = [568, 568, 568, 571, 568, 568]
+fixed = [485, 485, 485, 485, 485, 485]
+
+[[cases]]
+test = "alu"
+phase = "Pyrope cold setup"
+baseline = [42, 42, 43, 41, 42, 51]
+previous = [43, 41, 43, 41, 44, 41]
+fixed = [42, 43, 42, 42, 42, 43]
+
+[[cases]]
+test = "br_arb_fixed"
+phase = "Verilog cold setup"
+baseline = [41, 41, 41, 40, 41, 40]
+previous = [40, 40, 40, 40, 40, 41]
+fixed = [40, 40, 40, 40, 41, 41]
+
+[[cases]]
+test = "br_amba_axil_msi"
+phase = "Verilog cold setup"
+baseline = [91, 91, 91, 92, 93, 93]
+previous = [90, 92, 92, 89, 91, 93]
+fixed = [92, 90, 92, 90, 93, 92]
+
+[[cases]]
+test = "Dino"
+phase = "Cold setup"
+baseline = [415.89, 450.43, 446.82, 448.04, 458.71, 456.07]
+previous = [433.22, 438.84, 438.98, 432.79, 440.66, 438.26]
+fixed = [434.97, 438.43, 433.18, 438.95, 441.91, 441.4]
+
+[[cases]]
+test = "Dino"
+phase = "Warm setup after a comment edit"
+baseline = [18.05, 21.36, 21.47, 18.11, 19.16, 19.25]
+previous = [30.85, 33.73, 33.58, 31.96, 31.49, 34.24]
+fixed = [26.67, 25.51, 25.68, 25.12, 26.78, 26.92]

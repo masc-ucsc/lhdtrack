@@ -22,6 +22,7 @@ import datetime as _dt
 import html
 import json
 import math
+import tomllib
 from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
@@ -417,7 +418,15 @@ def write_report(
         return out
 
     ident = max(rows, key=lambda row: row.get("run_id", ""))
-    body = [_results_nav(host, kind), _header(ident, rows, page_name)]
+    header_rows = rows
+    if kind == "sim":
+        header_rows = [r for r in rows if r.get("run_id") == ident.get("run_id")]
+    body = [_results_nav(host, kind), _header(ident, header_rows, page_name)]
+    if len(header_rows) < len(rows):
+        body.append(f'<p class="sub">The report also retains {len(rows) - len(header_rows)} observations '
+                    'from earlier runs for other flows or configurations.</p>')
+    if kind == "sim":
+        body.append(_sim_timing_followup(root, ident))
     if kind in (None, "synth") and (synthesis_run is None or comparison_name is not None):
         body.append(_satopt_comparison(root, host, comparison_name or "satopt"))
     if synthesis_run is not None:
@@ -493,8 +502,8 @@ def write_report(
         keys = sorted(sim, key=lambda k: (k[1], k[2]))
         body.append("<h2>Simulation</h2>")
         body.append('<p class="sub">Latest recorded measurements for Verilator, LiveHD Verilog '
-                    'and LiveHD Pyrope. LiveHD columns use the LLVM backend (the default); '
-                    'Slop is the secondary backend, compared in the LLVM-vs-Slop section. '
+                    'and LiveHD Pyrope. LiveHD columns use LLVM. Native testbench and DUT object '
+                    'compilation is included in setup. Historical Slop comparisons require paired runs. '
                     'Regenerating this report does not remeasure changed '
                     'sources. Verilator execution targets 0.5–2 seconds per test. Execution '
                     'speed is separate from host C++ compilation and '
@@ -560,7 +569,7 @@ def write_report(
             body.append(_llvm_timing_summary(llvm_data))
             body.append(_chart_block("chart-sim-llvm", llvm_data))
         else:
-            body.append('<p class="sub">No matching successful Slop/LLVM measurements yet.</p>')
+            body.append('<p class="sub">The displayed runs have no matched successful Slop/LLVM pair.</p>')
 
     if kind is None and sim and rcfg.get("simulation_first", False):
         simulation = body[simulation_start:]
@@ -592,11 +601,12 @@ def _header(ident: dict, rows: list[dict], title: str = "lhdtrack") -> str:
     cached = sum(1 for r in rows if r.get("cached"))
     failed = sum(1 for r in rows if r.get("status") == "failed")
     skipped = sum(1 for r in rows if r.get("status") == "skipped")
+    passed = sum(1 for r in rows if r.get("status") == "ok")
     return f"""
 <h1>{_e(title)}</h1>
 <p class="sub"><b>{_e(ident.get('host'))}</b> ({_e(ident.get('host_class'))}) ·
 {_e(ident.get('date'))} · run <code>{_e(ident.get('run_id'))}</code> ·
-{len(rows)} rows, {cached} reused from cache,
+{len(rows)} rows, {cached} reused from cache, {passed} passed,
 <span class="{'bad' if failed else 'muted'}">{failed} failed</span>,
 <span class="muted">{skipped} skipped</span></p>
 <div class="meta">{''.join(chips)}</div>
@@ -881,6 +891,31 @@ _SIM_FLOWS = ("sim_verilator", "sim_lhd_verilog_llvm", "sim_lhd_pyrope_llvm")
 _SIM_LABELS = ("verilator", "lhd·verilog", "lhd·pyrope")
 
 
+def _sim_timing_followup(root: Path, ident: dict) -> str:
+    path = root / DATA_DIR / f"sim-timing-{slug(ident['host'])}.toml"
+    if not path.is_file():
+        return ""
+    with path.open("rb") as stream:
+        study = tomllib.load(stream)
+    if (study["run_id"] != ident.get("run_id")
+            or study["fixed_build"] != ident.get("versions", {}).get("lhd")):
+        return ""
+    body = []
+    for case in study["cases"]:
+        baseline, previous, fixed = (median(case[k]) for k in ("baseline", "previous", "fixed"))
+        body.append(f'<tr><td class="l">{_e(case["test"])}</td><td class="l">{_e(case["phase"])}</td>'
+                    f'<td>{baseline:,.1f}</td><td>{previous:,.1f}</td><td>{fixed:,.1f}</td>'
+                    f'<td>{baseline / fixed:.2f}×</td></tr>')
+    return (f'<section><h2>{_e(study["title"])}</h2><p class="sub">{_e(study["method"])}</p>'
+            '<div class="scroll"><table><thead><tr><th class="l">Test</th><th class="l">Phase</th>'
+            '<th>Baseline ms</th><th>Before fix ms</th><th>After fix ms</th><th>Baseline ÷ after fix</th>'
+            f'</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
+            f'<p class="sub">{_e(study["finding"])}</p>'
+            f'<p class="sub">Baseline <code>{_e(study["baseline_build"])}</code> · '
+            f'Before fix <code>{_e(study["previous_build"])}</code> · '
+            f'After fix <code>{_e(study["fixed_build"])}</code></p></section>')
+
+
 def _sim_cost_ms(row: dict, metric: str) -> float | None:
     """Combine stages without treating unrecorded build times as zero."""
     execution = row.get("sim", {}).get("exec_ms")
@@ -888,7 +923,9 @@ def _sim_cost_ms(row: dict, metric: str) -> float | None:
         values = [execution]
     elif metric in ("prepare", "total"):
         stages = row.get("time_ms", {})
-        values = [stages.get("setup"), stages.get("cc"), stages.get("elab", 0)]
+        native_setup = row.get("sim", {}).get("compile_timing") == "setup"
+        cc = stages.get("cc", 0 if native_setup else None)
+        values = [stages.get("setup"), cc, stages.get("elab", 0)]
         if metric == "total":
             values.append(execution)
     else:
@@ -1056,9 +1093,10 @@ def _sim_table(title, keys, index, base_flow, headline, *,
             gate = ' <span class="tag">checksum</span>' if r.get("status") == "failed" else ""
             if s.get("cycles") != base.get("sim", {}).get("cycles"):
                 gate += ' <span class="tag">cycles differ</span>'
+            cc = _fmt(t["cc"] / 1000, 3) if "cc" in t else "—"
             cells.append(
-                f'<td class="g">{_fmt(t.get("setup", 0)/1000, 1)}{gate}</td>'
-                f'<td>{_fmt(t.get("cc", 0)/1000, 1)}</td>'
+                f'<td class="g">{_fmt(t.get("setup", 0)/1000, 3)}{gate}</td>'
+                f'<td>{cc}</td>'
                 f'<td>{_fmt(s.get("exec_ms", 0)/1000, 2)}</td>'
                 f"<td>{_fmt(rate, 2)}</td>"
             )

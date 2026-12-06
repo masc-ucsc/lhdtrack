@@ -168,6 +168,32 @@ class ReportSnapshot(unittest.TestCase):
 
 
 class SimulationWorkload(unittest.TestCase):
+    def test_timing_followup_is_scoped_to_the_measured_run_and_build(self):
+        from lhdtrack.report.html import _sim_timing_followup
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "data").mkdir()
+            (root / "data/sim-timing-lab.toml").write_text("""
+run_id = "measured"
+baseline_build = "old"
+previous_build = "initial"
+fixed_build = "current"
+title = "Measured timings"
+method = "Three runs"
+finding = ""
+[[cases]]
+test = "add"
+phase = "exec"
+baseline = [14, 12, 100]
+previous = [21, 20, 22]
+fixed = [7, 6, 8]
+""")
+            ident = {"host": "lab", "run_id": "measured", "versions": {"lhd": "current"}}
+            self.assertIn("2.00×", _sim_timing_followup(root, ident))
+            self.assertEqual(_sim_timing_followup(root, {**ident, "run_id": "later"}), "")
+            self.assertEqual(_sim_timing_followup(root, {**ident, "versions": {"lhd": "next"}}), "")
+
     def test_build_cost_includes_elaboration_and_total_adds_one_execution(self):
         from lhdtrack.report.html import _llvm_timing_summary
         key = ("comb", "dut", "one", None)
@@ -205,6 +231,10 @@ class SimulationWorkload(unittest.TestCase):
         # USYN preparation already folds elaboration into setup, so rows
         # without a separate elab stage must retain their recorded cost.
         from lhdtrack.report.html import _sim_cost_ms
+        native = {**llvm, "sim": {**llvm["sim"], "compile_timing": "setup"},
+                  "time_ms": {"setup": 100, "elab": 500}}
+        self.assertEqual(_sim_cost_ms(native, "prepare"), 600)
+        self.assertEqual(_sim_cost_ms(native, "total"), 1100)
         folded = {**base, "time_ms": {"setup": 600, "cc": 900}}
         self.assertEqual(_sim_cost_ms(folded, "prepare"), 1500)
         self.assertEqual(_sim_cost_ms(folded, "total"), 2500)
