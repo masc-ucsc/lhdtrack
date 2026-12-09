@@ -18,7 +18,7 @@ import hashlib
 import json
 
 from lhdtrack.context import FlowContext, FlowError, FlowSkip
-from lib.lhd_synth_policy import abc_settings, color_settings
+from lib.lhd_synth_policy import color_settings, mapping_settings
 
 NAME = "syn_lhd_pyrope"
 KIND = "synth"
@@ -58,9 +58,8 @@ def run(ctx: FlowContext, *, settings: list[str] | None = None) -> dict:
     sets = [
         *lib_args,
         *color_settings(ctx.tech.name),
-        *abc_settings(ctx.tech.name),
-        "--set", f"abc.delay={ctx.abc_delay_ps()}",
-        *(settings or []),
+        *(settings if settings is not None
+          else mapping_settings(ctx.tech.name, "abc", ctx.abc_delay_ps())),
     ]
     if ctx.test.pyrope_binding == "set":
         sets += [a for k, v in sorted(ctx.chparams().items()) for a in ("--set", f"compile.{k}={v}")]

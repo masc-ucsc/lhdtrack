@@ -29,21 +29,29 @@ def abc_settings(tech: str) -> list[str]:
     return out + ["--set", f"pass.abc.satopt={satopt}"]
 
 
-def mapping_settings(tech: str, mapper: str, delay: str) -> list[str]:
+def mapping_settings(tech: str, mapper: str, delay: str | None) -> list[str]:
     """Apply an explicit mapping-delay experiment without duplicate CLI keys."""
-    key = f"pass.{mapper}.delay"
+    key = "synth.delay"
+    legacy = {"abc.delay": "abc", "pass.abc.delay": "abc",
+              "usyn.delay": "usyn", "pass.usyn.delay": "usyn"}
     settings = abc_settings(tech)
     other = []
     override = None
     for i in range(0, len(settings), 2):
         name, value = settings[i + 1].split("=", 1)
-        if name == key:
+        if name in legacy and legacy[name] != mapper:
+            continue
+        if name == key or name in legacy:
             if override is not None and override != value:
                 raise ValueError(f"conflicting {key} overrides")
             override = value
         else:
             other.extend(settings[i:i + 2])
-    return ["--set", f"{key}={override if override is not None else delay}", *other]
+    fractional = any(option.startswith("synth.delay_frac=") for option in other[1::2])
+    target = override
+    if target is None and not fractional:
+        target = delay
+    return (["--set", f"{key}={target}"] if target is not None else []) + other
 
 
 def abc_sn_settings(settings: list[str]) -> list[str]:
@@ -78,7 +86,7 @@ def recorded_settings(commands: list[str]) -> dict[str, str]:
                 key = "pass." + key
             if (key in selected or key.startswith(("pass.usyn.", "pass.color."))
                     or key in {"pass.abc.large_ge", "pass.abc.flatten"}
-                    or key in {"pass.abc.delay", "synth.mapper"}
+                    or key in {"pass.abc.delay", "synth.delay", "synth.delay_frac", "synth.mapper"}
                     or key.startswith("synth.tune.")
                     or key in {"synth.adder", "synth.multiplier", "synth.barrel",
                                "synth.block_size"}):

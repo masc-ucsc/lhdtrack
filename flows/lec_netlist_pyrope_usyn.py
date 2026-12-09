@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from lhdtrack.context import FlowContext, FlowSkip
 from lec_netlist import _check
-from lib.lhd_synth_policy import abc_settings, mapping_settings
+from lib.lhd_synth_policy import mapping_settings
 
 NAME = "lec_netlist_pyrope_usyn"
 KIND = "lec"
@@ -26,9 +26,7 @@ def run(ctx: FlowContext) -> dict:
         work = ctx.work / "pyrope-synth"
         net, ref = work / "netlist", work / "W/synth/lg"
         knobs = ["--set", "synth.mapper=usyn", "--set", f"synth.liberty={ctx.liberty[0]}",
-                 "--set", f"abc.delay={ctx.abc_delay_ps()}",
-                 *mapping_settings(ctx.tech.name, "usyn", str(ctx.abc_delay_ps())),
-                 *abc_settings(ctx.tech.name)]
+                 *mapping_settings(ctx.tech.name, "usyn", ctx.abc_delay_ps())]
         if ctx.test.pyrope_binding == "set":
             knobs += [a for k, v in sorted(ctx.chparams().items()) for a in ("--set", f"compile.{k}={v}")]
         ctx.run("synth_pyrope",

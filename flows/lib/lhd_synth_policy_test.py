@@ -11,13 +11,13 @@ class MappingSettings(TestCase):
         with patch.dict(os.environ, {}, clear=True):
             defaults = mapping_settings("asap7", "abc", "400")
             fixed = abc_sn_settings(defaults)
-            self.assertEqual(defaults, ["--set", "pass.abc.delay=400"])
+            self.assertEqual(defaults, ["--set", "synth.delay=400"])
         policy = recorded_settings(["lhd synth " + " ".join(fixed)])
         self.assertEqual(policy["pass.abc.adder"], "brent")
         self.assertEqual(policy["pass.abc.multiplier"], "sn")
         self.assertEqual(policy["pass.abc.barrel"], "log")
         self.assertEqual(policy["pass.abc.region_opts"], "{}")
-        self.assertEqual(policy["pass.abc.delay"], "400")
+        self.assertEqual(policy["synth.delay"], "400")
 
     def test_fixed_sn_profile_replaces_auto_and_region_overrides_without_duplicate_keys(self):
         settings = ["--set", "pass.abc.adder=auto", "--set", "pass.abc.adder=rca",
@@ -31,22 +31,28 @@ class MappingSettings(TestCase):
     def test_default_and_explicit_target_have_one_delay_setting(self):
         with patch.dict(os.environ, {}, clear=True):
             self.assertEqual(mapping_settings("asap7", "usyn", "400"),
-                             ["--set", "pass.usyn.delay=400"])
+                             ["--set", "synth.delay=400"])
         with patch.dict(os.environ, {"LHDTRACK_LHD_SET":
                                      "pass.usyn.adder=auto pass.usyn.delay=50"}, clear=True):
             args = mapping_settings("asap7", "usyn", "400")
-            self.assertEqual(args, ["--set", "pass.usyn.delay=50",
+            self.assertEqual(args, ["--set", "synth.delay=50",
                                     "--set", "pass.usyn.adder=auto"])
             self.assertEqual(recorded_settings(["synth: lhd synth " + " ".join(args)])
-                             ["pass.usyn.delay"], "50")
+                             ["synth.delay"], "50")
 
     def test_conflicting_user_targets_are_rejected(self):
         with patch.dict(os.environ, {"LHDTRACK_LHD_SET":
-                                     "pass.usyn.delay=50 pass.usyn.delay=100"}, clear=True):
+                                     "pass.usyn.delay=50 synth.delay=100"}, clear=True):
             with self.assertRaisesRegex(ValueError, "conflicting"):
                 mapping_settings("asap7", "usyn", "400")
 
     def test_other_mapper_settings_do_not_override_this_target(self):
         with patch.dict(os.environ, {"LHDTRACK_LHD_SET": "pass.abc.delay=50"}, clear=True):
             self.assertEqual(mapping_settings("asap7", "usyn", "400"),
-                             ["--set", "pass.usyn.delay=400", "--set", "pass.abc.delay=50"])
+                             ["--set", "synth.delay=400"])
+
+
+    def test_fractional_target_takes_precedence_over_the_default(self):
+        with patch.dict(os.environ, {"LHDTRACK_LHD_SET": "synth.delay_frac=0.5"}, clear=True):
+            self.assertEqual(mapping_settings("asap7", "abc", "400"),
+                             ["--set", "synth.delay_frac=0.5"])

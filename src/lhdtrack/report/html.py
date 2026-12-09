@@ -146,6 +146,12 @@ def write_results(root: Path, cfg: dict | None = None, host: str | None = None) 
     timing = write_timing(root, host)
     if timing:
         outputs.append(timing)
+    from . import rustsys
+
+    try:
+        outputs.extend(rustsys.write(root, host))
+    except ValueError:  # no run holds all four ASAP7 synthesis flows yet
+        pass
     from .abc_sn import write_latest_outliers
 
     outliers = write_latest_outliers(root, host)

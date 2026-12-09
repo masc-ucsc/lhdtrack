@@ -35,7 +35,7 @@ ASAP7    ?= $(HOME)/projs/lambdapdk/lambdapdk/asap7/libs/asap7sc7p5t_rvt/nldm/*R
 RUN_ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help run usyn abc-sn abc-sn-external check report placement placement-report show seed toolchain toolchain-local \
+.PHONY: help run usyn rustsys abc-sn abc-sn-external check report placement placement-report show seed toolchain toolchain-local \
         cache clean-cache clean-work clean distclean lint
 
 help: ## Show this help
@@ -68,6 +68,13 @@ run: ## THE CRON TARGET: lint the corpus, run the regression, render this machin
 
 usyn: ## Compare native USYN against ABC on ASAP7, including exact-netlist LEC
 	@python3 $(ROOT)/tools/run_verilog_eval.py --tech asap7 --satopt-profiles disabled $(RUN_ARGS)
+
+rustsys: ## Four-way ASAP7 synthesis comparison (yosys+abc, LiveHD abc/usyn, RustSys) into results-syn-rustsys-<host>.html
+	@python3 $(ROOT)/tools/stage_rustsys.py --no-build
+	@LHDTRACK_EXTRA_FLOWS=syn_rustsys,syn_lhd_verilog_usyn $(LHDTRACK) run --tech asap7 \
+	  --flow syn_yosys_abc --flow syn_lhd_verilog --flow syn_lhd_verilog_usyn --flow syn_rustsys \
+	  --refresh syn_yosys_abc --no-report $(RUN_ARGS)
+	@PYTHONPATH=$(ROOT)/src python3 -m lhdtrack.report.rustsys --root $(ROOT) --host $(HOST)
 
 abc-sn: ## Compare the slang/SN frontend with the shared LiveHD ABC backend on ASAP7
 	@python3 $(ROOT)/tools/run_abc_sn.py $(RUN_ARGS)

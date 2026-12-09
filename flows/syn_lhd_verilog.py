@@ -167,15 +167,16 @@ def run_mapper(ctx: FlowContext, mapper: str, *, satopt: bool = True,
 
         evidence_path = ctx.work / "W/synth/qor.json.usyn.json"
         usyn = json.loads((ctx.work / "W/synth/qor.json.usyn.json").read_text())
-        if usyn.get("tmap") != "abc" or usyn.get("output") != "mapped-cmos":
+        expected_tmap = policy.get("pass.usyn.tmap", "abc")
+        if usyn.get("tmap") != expected_tmap or usyn.get("output") != "mapped-cmos":
             raise FlowError(
-                "USYN evaluation requires tmap=abc and output=mapped-cmos, "
+                f"USYN evaluation requires tmap={expected_tmap} and output=mapped-cmos, "
                 f"got tmap={usyn.get('tmap')} output={usyn.get('output')}"
             )
         result["qor"].update(usyn_tmap=usyn["tmap"], usyn_output=usyn["output"],
                              usyn_evidence=native_evidence(evidence_path))
         policy["pass.usyn.tmap"] = usyn["tmap"]
-        policy.setdefault("pass.usyn.delay", str(ctx.abc_delay_ps()))
+        policy.setdefault("synth.delay", ctx.abc_delay_ps())
     return {"netlist": netlist, **result}
 
 

@@ -26,7 +26,7 @@ from __future__ import annotations
 
 from lhdtrack.context import FlowContext, FlowSkip
 from lib.lec import check_elaboration_internal_error, classify, counterexample, lhd_verdict, stage_readmem_data
-from lib.lhd_synth_policy import abc_settings
+from lib.lhd_synth_policy import mapping_settings
 
 NAME = "lec_netlist"
 KIND = "lec"
@@ -182,8 +182,7 @@ def run(ctx: FlowContext) -> dict:
         # Use the same fused synthesis defaults and profile as both QoR flows.
         knobs = [
             "--set", f"synth.liberty={ctx.liberty[0]}",
-            "--set", f"pass.abc.delay={ctx.abc_delay_ps()}",
-            *abc_settings(ctx.tech.name),
+            *mapping_settings(ctx.tech.name, "abc", ctx.abc_delay_ps()),
         ]
         map_wall = ctx.lec_timeout_s * 2 + 60
         mapped = ctx.run(
@@ -307,10 +306,9 @@ def run(ctx: FlowContext) -> dict:
             pyrope_work = ctx.work / "pyrope-synth"
             pyrope_net = pyrope_work / "netlist"
             pyrope_ref = pyrope_work / "W/synth/lg"
+            target = ctx.abc_delay_ps() if ctx.sdc.exists() else None
             pyrope_knobs = ["--set", f"synth.liberty={ctx.liberty[0]}",
-                            *abc_settings(ctx.tech.name)]
-            if ctx.sdc.exists():
-                pyrope_knobs += ["--set", f"pass.abc.delay={ctx.abc_delay_ps()}"]
+                            *mapping_settings(ctx.tech.name, "abc", target)]
             if ctx.test.pyrope_binding == "set":
                 pyrope_knobs += [a for k, v in sorted(ctx.chparams().items())
                                 for a in ("--set", f"compile.{k}={v}")]
