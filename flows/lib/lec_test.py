@@ -46,7 +46,7 @@ class IndependentVerdicts(unittest.TestCase):
                     self.assertEqual('resource_limit' in block, expected == 'timeout')
 
     def test_lhd_timeout_verdict_is_a_timeout_not_unknown_or_a_failure(self):
-        # `lhd lec` reports a reached formal.timeout itself (exit 0): record it as
+        # `lhd lec` reports a reached formal.work_budget itself (exit 0): record it as
         # a timeout -- not an error, not inconclusive, and never a proof.
         result = {"status": "pass", "lec": {"verdict": "timeout", "bounded": False}}
         self.assertEqual(classify(result, 0, solver='cvc5'), 'timeout')

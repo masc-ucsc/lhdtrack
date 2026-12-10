@@ -25,7 +25,8 @@ same Liberty the netlist was mapped against.
 from __future__ import annotations
 
 from lhdtrack.context import FlowContext, FlowSkip
-from lib.lec import check_elaboration_internal_error, classify, counterexample, lhd_verdict, stage_readmem_data
+from lib.lec import (check_elaboration_internal_error, classify, counterexample, lhd_verdict, stage_readmem_data,
+                     work_budget)
 from lib.lhd_synth_policy import mapping_settings
 
 NAME = "lec_netlist"
@@ -71,7 +72,7 @@ def _check(
          *([] if satopt is None or impl_top != ref_top or not impl_top else
            ["--set", f"compile.slang.top={impl_top}"]),
          "--set", "formal.effort=proof",
-         "--set", f"formal.timeout={ctx.lec_timeout_s}",
+         "--set", f"formal.work_budget={work_budget(ctx.lec_timeout_s)}",
          "--result-json", str(result_json)],
         check=False,
         timeout=wall,

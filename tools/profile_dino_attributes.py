@@ -131,7 +131,7 @@ def main() -> int:
         nonlocal annotation_proven
         ctx.run("source_lec", [ctx.tool("lhd"), "lec", "--impl", top,
                 "--ref", plain_sources / top.name, "--top", test.top,
-                "--workdir", "Wlec", "--set", "formal.timeout=30",
+                "--workdir", "Wlec", "--set", "formal.work_budget=43",
                 "--result-json", "source-lec.json"], timeout=90)
         proof = json.loads((ctx.work / "source-lec.json").read_text()).get("lec", {})
         annotation_proven = proof.get("verdict") == "proven" and not proof.get("bounded", True)

@@ -9,6 +9,7 @@ or its negation, output function IQ, no other inputs) and emit a techmap.
 from __future__ import annotations
 
 import re
+import threading
 from pathlib import Path
 
 _CELL = re.compile(r'\bcell\s*\(\s*"?([^")\s]+)"?\s*\)\s*\{')
@@ -28,8 +29,23 @@ def _cells(text: str):
     return _groups(_CELL, text)
 
 
+# One scan per Liberty file and process: the scan walks every character of a library of tens of megabytes in Python,
+# and a run with parallel jobs would otherwise repeat it in every job while holding the interpreter.
+_SCANNED: dict[tuple[str, int, int], dict] = {}
+_SCAN_LOCK = threading.Lock()
+
+
 def latch_cells(liberty: Path) -> dict[bool, tuple[str, str, str, str]]:
     """{enable_active_high: (cell, data_pin, enable_pin, q_pin)}, smallest area first."""
+    stat = liberty.stat()
+    key = (str(liberty.resolve()), stat.st_mtime_ns, stat.st_size)
+    with _SCAN_LOCK:
+        if key not in _SCANNED:
+            _SCANNED[key] = _scan_latch_cells(liberty)
+        return dict(_SCANNED[key])
+
+
+def _scan_latch_cells(liberty: Path) -> dict[bool, tuple[str, str, str, str]]:
     best: dict[bool, tuple[float, tuple[str, str, str, str]]] = {}
     for name, body in _cells(liberty.read_text(errors="replace")):
         if re.search(r'\b(is_isolation_cell|dont_use)\s*:\s*"?true', body):

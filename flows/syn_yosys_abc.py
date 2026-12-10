@@ -11,6 +11,7 @@ or abc version, the Liberty, or the host changes -- see keys.FLOW_TOOLS.
 
 from __future__ import annotations
 
+import os
 import re
 from pathlib import Path
 
@@ -25,7 +26,8 @@ USES_TECH = True
 
 def run(ctx: FlowContext) -> dict:
     ctx.require_sdc()
-    abc_delay = ctx.abc_delay_ps()
+    # LHDTRACK_YOSYS_DELAY_PS: an experiment's `abc -D` target in place of the SDC period (a max-frequency comparison).
+    abc_delay = os.environ.get("LHDTRACK_YOSYS_DELAY_PS") or ctx.abc_delay_ps()
     netlist = ctx.work / "mapped.v"
     slang_params = " ".join(f"-G{k}={v}" for k, v in sorted(ctx.chparams().items()))
     reads = "\n".join(f"read_liberty -lib {lib}" for lib in ctx.liberty)

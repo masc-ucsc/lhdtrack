@@ -38,7 +38,7 @@ if a.lec:
         subprocess.run([LHD, "pass", "liberty", "gensim", str(LIB), "--emit-dir", f"lg:{models}", "-q"], capture_output=True)
     ref = t / "pyrope" / f"{top}.prp"   # ORIGINAL, unannotated source
     r = subprocess.run([LHD, "lec", "--impl", f"lg:{w}/netlist", "--ref", str(ref), "--lib", f"lg:{models}", "--top", f"{top}.{top}",
-                        "--workdir", str(w / "lec"), "--set", f"formal.timeout={a.lec_timeout}", "--result-json", str(w / "lec.json"), "-q"],
+                        "--workdir", str(w / "lec"), "--set", f"formal.work_budget={max(1, round(a.lec_timeout / 0.7))}", "--result-json", str(w / "lec.json"), "-q"],
                        capture_output=True, text=True, timeout=a.timeout)
     try: lec = json.loads((w / "lec.json").read_text())["lec"]["verdict"]
     except Exception: lec = f"err{r.returncode}"

@@ -334,7 +334,8 @@ def _followup_section(report: dict, followup: dict | None, label: dict) -> str:
 
 
 def render(report: dict, notes: dict | None = None, followup: dict | None = None,
-           findings: str = "", sequential: list | None = None) -> str:
+           findings: str = "", sequential: list | None = None, gap: str = "",
+           profiles: dict | None = None) -> str:
     from .html import _e, _page
 
     notes = notes or {}
@@ -350,7 +351,7 @@ def render(report: dict, notes: dict | None = None, followup: dict | None = None
     body.append('<details><summary>Tools, profiles and coverage</summary><pre>' + _e(json.dumps(
         {"versions": report["versions"], "coverage": report["coverage"],
          "rustsys_netlist_lec_yosys_lgcheck": report["rustsys_lec"],
-         "profiles": {
+         "profiles": profiles or {
              "yosys+abc": "read_slang; synth -flatten; dfflibmap; abc -liberty -D <period>",
              "livehd-abc": "lhd synth --set synth.mapper=abc synth.delay=<period>; pass.satopt=true",
              "livehd-usyn": "lhd synth --set synth.mapper=usyn synth.delay=<period>; pass.satopt=true",
@@ -359,6 +360,8 @@ def render(report: dict, notes: dict | None = None, followup: dict | None = None
 
     if findings:
         body.append(f'<h2>Findings</h2>{findings}')
+    if gap:
+        body.append(f'<h2>Where RustSys is furthest ahead, and what closes the gap</h2>{gap}')
 
     # Summary of the four comparisons.
     body.append('<h2>Geomean summary</h2><div class="scroll"><table><thead><tr>'
@@ -479,9 +482,14 @@ def write(root: Path, host: str, run: str | None = None, notes: dict | None = No
     data = html.with_suffix(".json")
     data.write_text(json.dumps(report, indent=1, allow_nan=False) + "\n")
     followup_path = target / f"results-syn-rustsys-followup-{slug(host)}.json"
-    followup = json.loads(followup_path.read_text()) if followup_path.exists() else None
+    # The follow-up experiments belong to the run they were measured against: data names it.
+    followup = (json.loads(followup_path.read_text())
+                if followup_path.exists() and extra.get("followup", True) else None)
+    gap_path = root / "data" / f"rustsys-gap-{slug(host)}.json"
+    gap = json.loads(gap_path.read_text()).get("gap_html", "") if gap_path.exists() else ""
     html.write_text(render(report, notes or extra.get("notes"), followup,
-                           extra.get("findings_html", ""), extra.get("sequential")))
+                           extra.get("findings_html", ""), extra.get("sequential"), gap,
+                           extra.get("profiles")))
     return html, data
 
 

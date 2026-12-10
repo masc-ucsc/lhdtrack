@@ -86,7 +86,7 @@ class FlowContext:
         """Measure one command, recording its time and peak RSS under `label`.
 
         `timeout` is a WALL-CLOCK watchdog, and it is not the same thing as a
-        tool's own budget. `lhd lec --set formal.timeout=300` does not bound the
+        tool's own budget. `lhd lec --set formal.work_budget=430` does not bound the
         lgyosys backend at all -- it shells out to yosys and waits -- so a flow
         that trusts the tool's flag has no bound, and one hard design stalls the
         nightly `make run` forever. Pass this wherever the tool's own limit is

@@ -14,6 +14,8 @@ NAME = "lec_netlist_verilog"
 KIND = "lec"
 NEEDS = ("lhd",)
 USES_TECH = True
+# Read the retained netlist of the synthesis flow of the same run: start after it.
+AFTER = ("syn_lhd_verilog",)
 CHECK_BOUND = 6
 
 

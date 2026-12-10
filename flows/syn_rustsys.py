@@ -42,7 +42,9 @@ def run_profile(ctx: FlowContext, *, timing: bool) -> dict:
             f"RustSys mapping is run with one complete Liberty, but {ctx.tech.name} "
             f"staged {len(ctx.liberty)} files"
         )
-    period_ns = float(ctx.abc_delay_ps()) / 1000.0
+    # LHDTRACK_RUSTSYS_PERIOD_PS: an experiment's electrical target in place of the SDC period (e.g. a period no design
+    # meets, to measure the best frequency RustSys reaches).
+    period_ns = float(os.environ.get("LHDTRACK_RUSTSYS_PERIOD_PS") or ctx.abc_delay_ps()) / 1000.0
     netlist = ctx.work / "mapped.v"
     report = ctx.work / "rustsys.json"
     params = [a for k, v in sorted(ctx.chparams().items()) for a in ("-P", f"{k}={v}")]

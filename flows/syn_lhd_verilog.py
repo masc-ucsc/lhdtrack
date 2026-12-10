@@ -16,6 +16,8 @@ and re-measuring LiveHD is the entire point.
 
 from __future__ import annotations
 
+import os
+
 from lhdtrack.context import FlowContext, FlowError, FlowSkip
 from lib.lhd_synth_policy import abc_sn_settings, mapping_settings
 
@@ -53,12 +55,28 @@ def run_mapper(ctx: FlowContext, mapper: str, *, satopt: bool = True,
         )
     settings = [
         "--set", f"synth.mapper={mapper}",
-        "--set", f"synth.liberty={ctx.liberty[0]}",
+        # LHDTRACK_LHD_LIBERTY: an experiment maps with another view of the library (a cell subset); the report
+        # steps (OpenSTA, area) keep the technology's own file.
+        "--set", f"synth.liberty={os.environ.get('LHDTRACK_LHD_LIBERTY') or ctx.liberty[0]}",
         *mapping_settings(ctx.tech.name, mapper, str(ctx.abc_delay_ps())),
         # SAT optimization is an explicit experiment; the compiler defaults
         # it off. Keep each profile's recorded name consistent with its argv.
         "--set", f"pass.satopt={str(satopt).lower()}",
     ]
+    # LHDTRACK_LHD_SDC_PERIOD_PS: an experiment hands lhd the test's constraints with this clock period (in ps), so
+    # its timing-driven steps (design sizing, timing targets) have a target, as LHDTRACK_RUSTSYS_PERIOD_PS gives
+    # RustSys one. Unset, lhd maps to synth.delay alone, as before.
+    if period := os.environ.get("LHDTRACK_LHD_SDC_PERIOD_PS"):
+        import re
+
+        sdc = ctx.require_sdc()
+        ratio = float(period) / float(ctx.abc_delay_ps())  # the SDC keeps its own time unit
+        text, count = re.subn(r"(create_clock\b[^\n]*-period\s+)([0-9.]+)",
+                              lambda m: f"{m.group(1)}{float(m.group(2)) * ratio:g}", sdc.read_text())
+        if count != 1:
+            raise FlowError(f"LHDTRACK_LHD_SDC_PERIOD_PS: expected one create_clock -period in {sdc}, found {count}")
+        ctx.write("lhd.sdc", text)
+        settings += ["--set", f"synth.sdc={ctx.work / 'lhd.sdc'}"]
     if abc_sn:
         if mapper != "abc" or ctx.tech.name != "asap7":
             raise FlowSkip("the fixed Brent-Kung ABC/SN comparison requires ABC on ASAP7")

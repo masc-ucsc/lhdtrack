@@ -31,6 +31,16 @@ from pathlib import Path
 from lhdtrack.context import FlowContext, FlowError, FlowSkip
 
 
+def work_budget(timeout_s: float) -> int:
+    """`lhd lec --set formal.work_budget` for a check that used to get `timeout_s` seconds.
+
+    lhd retired the wall-clock `formal.timeout` (2026-12-02: verdicts changed with machine load). The budget is
+    counted work, one unit being 250,000 solver steps, about 0.7 s of a typical sequential LEC on the reference
+    host. The flow's own wall-clock watchdog still bounds a run that hangs.
+    """
+    return max(1, round(timeout_s / 0.7))
+
+
 def check_elaboration_internal_error(result_path: Path) -> None:
     """A compiler defect is a failed measurement, not a missing capability."""
     try:
@@ -332,7 +342,7 @@ def run_lec(ctx: FlowContext, solver: str, timeout_s: int) -> dict:
 
     images = stage_readmem_data(ctx, ctx.work / "LW")
     result_json = ctx.work / f"lec_{solver}.json"
-    # TWO BUDGETS, because one of them is not enforced. `formal.timeout` is the
+    # TWO BUDGETS, because one of them is not enforced. `formal.work_budget` is the
     # SOLVER's, and the lgyosys backend does not honour it: it emits both sides
     # as Verilog, shells out to yosys, and waits -- measured still running at
     # 400s against a 300s setting on the shared-FIFO blocks, where cvc5 proves
@@ -347,7 +357,7 @@ def run_lec(ctx: FlowContext, solver: str, timeout_s: int) -> dict:
             "--top", f"{ctx.top}.{ctx.top}", "--workdir", "LW",
             *([] if solver == "cvc5" else ["--set", f"formal.solver={solver}"]),
             "--set", "formal.effort=proof",
-            "--set", f"formal.timeout={timeout_s}",
+            "--set", f"formal.work_budget={work_budget(timeout_s)}",
             *(["--set", "formal.normalize_split_ports=true"]
               if solver == "lgyosys" else []),
             *match_args,

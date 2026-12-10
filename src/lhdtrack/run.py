@@ -160,7 +160,7 @@ def plan(
         # planned for the tests that declare its base flow.
         extra_base = {"syn_rustsys": "syn_lhd_verilog", "syn_rustsys_default": "syn_lhd_verilog", "syn_lhd_pyrope_usyn": "syn_lhd_pyrope", "syn_lhd_verilog_usyn": "syn_lhd_verilog",
                       "syn_lhd_pyrope_aegraph": "syn_lhd_pyrope", "sim_lhd_pyrope_aegraph_llvm": "sim_lhd_pyrope",
-                      "lec_netlist_pyrope_usyn": "lec_netlist", "lec_netlist_rustsys": "lec_netlist", "lec_netlist_verilog_usyn": "lec_netlist"}
+                      "lec_netlist_pyrope_usyn": "lec_netlist", "lec_netlist_rustsys": "lec_netlist", "lec_netlist_verilog_usyn": "lec_netlist", "lec_netlist_verilog": "lec_netlist", "lec_oracle_usyn": "lec_netlist", "lec_oracle_abc": "lec_netlist"}
         for extra in filter(None, os.environ.get("LHDTRACK_EXTRA_FLOWS", "").split(",")):
             if extra_base.get(extra) in wanted and extra in flows and extra not in wanted:
                 wanted.append(extra)
