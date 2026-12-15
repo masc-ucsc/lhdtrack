@@ -5,10 +5,13 @@ from __future__ import annotations
 from collections import defaultdict, deque
 from functools import lru_cache
 import re
+import threading
 from pathlib import Path
 
 _CELL = re.compile(r'"(?:\\.|[^"\\])*"|\bcell\s*\(\s*(?:"([^"\n]+)"|([^\s)]+))\s*\)\s*\{')
 _TEXT = re.compile(r'"(?:\\.|[^"\\])*"|/\*.*?\*/|//[^\n]*', re.S)
+
+_LIBRARY_LOCK = threading.Lock()
 
 
 @lru_cache(maxsize=16)
@@ -33,7 +36,10 @@ def liberty_cells(paths: list[Path]) -> tuple[set[str], set[str]]:
     known, sequential = set(), set()
     for path in paths:
         stat = path.stat()
-        names, state = _library_cells(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
+        # Parallel legs share one parse: without the lock every worker thread
+        # misses the empty cache at once and they all parse under the GIL.
+        with _LIBRARY_LOCK:
+            names, state = _library_cells(str(path.resolve()), stat.st_mtime_ns, stat.st_size)
         known.update(names)
         sequential.update(state)
     return known, sequential

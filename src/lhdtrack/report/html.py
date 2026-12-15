@@ -158,6 +158,12 @@ def write_results(root: Path, cfg: dict | None = None, host: str | None = None) 
         outputs.extend(bsyn.write(root, host))
     except ValueError:  # no run holds the four LiveHD BSYN comparison flows yet
         pass
+    from . import xls
+
+    try:
+        outputs.extend(xls.write(root, host))
+    except ValueError:  # no run holds the XLS comparison flows yet
+        pass
     from .abc_sn import write_latest_outliers
 
     outliers = write_latest_outliers(root, host)

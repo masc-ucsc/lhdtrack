@@ -36,6 +36,8 @@ FLOW_TOOLS: dict[str, tuple[str, ...]] = {
     "syn_lhd_verilog_abc_sn": ("lhd",),
     "lec_netlist_verilog_abc_sn": ("lhd", "yosys2", "lgcheck"),
     "syn_lhd_verilog": ("lhd",),
+    "syn_xlsynth": ("xlsynth_driver",),
+    "lec_xlsynth": ("lhd", "yosys2", "lgcheck"),
     "syn_rustsys": ("rustsys",),
     "syn_rustsys_default": ("rustsys",),
     "syn_lhd_pyrope": ("lhd",),
