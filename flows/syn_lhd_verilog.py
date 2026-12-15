@@ -33,7 +33,8 @@ def run(ctx: FlowContext) -> dict:
 
 
 def run_mapper(ctx: FlowContext, mapper: str, *, satopt: bool = True,
-               abc_sn: bool = False, flat: bool = False) -> dict:
+               abc_sn: bool = False, flat: bool = False,
+               extra: tuple[str, ...] = (), sdc: bool = False) -> dict:
     import hashlib
     import json
 
@@ -62,6 +63,8 @@ def run_mapper(ctx: FlowContext, mapper: str, *, satopt: bool = True,
         # SAT optimization is an explicit experiment; the compiler defaults
         # it off. Keep each profile's recorded name consistent with its argv.
         "--set", f"pass.satopt={str(satopt).lower()}",
+        # Mapper-specific settings of a named variant flow (for example the BSYN seed).
+        *(a for item in extra for a in ("--set", item)),
     ]
     # LHDTRACK_LHD_SDC_PERIOD_PS: an experiment hands lhd the test's constraints with this clock period (in ps), so
     # its timing-driven steps (design sizing, timing targets) have a target, as LHDTRACK_RUSTSYS_PERIOD_PS gives
@@ -77,6 +80,9 @@ def run_mapper(ctx: FlowContext, mapper: str, *, satopt: bool = True,
             raise FlowError(f"LHDTRACK_LHD_SDC_PERIOD_PS: expected one create_clock -period in {sdc}, found {count}")
         ctx.write("lhd.sdc", text)
         settings += ["--set", f"synth.sdc={ctx.work / 'lhd.sdc'}"]
+    elif sdc:
+        # BSYN's backward search times the mapped seed with native STA against the test's SDC.
+        settings += ["--set", f"synth.sdc={ctx.require_sdc()}"]
     if abc_sn:
         if mapper != "abc" or ctx.tech.name != "asap7":
             raise FlowSkip("the fixed Brent-Kung ABC/SN comparison requires ABC on ASAP7")
@@ -171,6 +177,15 @@ def run_mapper(ctx: FlowContext, mapper: str, *, satopt: bool = True,
     policy = result["qor"].setdefault("synth_policy", {})
     policy["synth.mapper"] = mapper
     policy["pass.satopt"] = str(satopt).lower()
+    policy.update(item.split("=", 1) for item in extra)
+    # LiveHD's own timer on the mapped design (the physical-proxy judge): the period the
+    # synth.delay/SDC target achieved, timed with LiveHD's fast STA and its wire model.
+    target = document.get("qor", {}).get("timing_target") or {}
+    lhd_sta = {k: target[k] for k in ("source", "target_ps", "achieved_ps", "slack_ps", "met")
+               if k in target}
+    if lhd_sta:
+        lhd_sta["engine"] = (document.get("qor", {}).get("sta") or {}).get("engine")
+        result["qor"]["lhd_sta"] = lhd_sta
     if abc_sn:
         result["qor"]["comparison_profile"] = "abc_sn_brent_sn"
         result["qor"]["arithmetic_trials"] = 0
@@ -185,7 +200,7 @@ def run_mapper(ctx: FlowContext, mapper: str, *, satopt: bool = True,
 
         evidence_path = ctx.work / "W/synth/qor.json.usyn.json"
         usyn = json.loads((ctx.work / "W/synth/qor.json.usyn.json").read_text())
-        expected_tmap = policy.get("pass.usyn.tmap", "abc")
+        expected_tmap = policy.get("pass.usyn.tmap", "native")  # LiveHD's default USYN mapper
         if usyn.get("tmap") != expected_tmap or usyn.get("output") != "mapped-cmos":
             raise FlowError(
                 f"USYN evaluation requires tmap={expected_tmap} and output=mapped-cmos, "

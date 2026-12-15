@@ -35,7 +35,7 @@ ASAP7    ?= $(HOME)/projs/lambdapdk/lambdapdk/asap7/libs/asap7sc7p5t_rvt/nldm/*R
 RUN_ARGS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help run usyn rustsys abc-sn abc-sn-external check report placement placement-report show seed toolchain toolchain-local \
+.PHONY: help run usyn rustsys bsyn abc-sn abc-sn-external check report placement placement-report show seed toolchain toolchain-local \
         cache clean-cache clean-work clean distclean lint
 
 help: ## Show this help
@@ -75,6 +75,15 @@ rustsys: ## Four-way ASAP7 synthesis comparison (yosys+abc, LiveHD abc/usyn, Rus
 	  --flow syn_yosys_abc --flow syn_lhd_verilog --flow syn_lhd_verilog_usyn --flow syn_rustsys \
 	  --refresh syn_yosys_abc --no-report $(RUN_ARGS)
 	@PYTHONPATH=$(ROOT)/src python3 -m lhdtrack.report.rustsys --root $(ROOT) --host $(HOST)
+
+# The LiveHD mapper comparison legs (flows/lib/lhd_compare.py): six configurations x two timing profiles.
+LHDCMP_FLOWS := $(foreach p,phys ideal,$(foreach c,abc usyn usyn_bsyn bsyn usyn_bsyn_nopeep bsyn_clean,syn_lhdcmp_$(c)_$(p)))
+lhdcmp_empty :=
+lhdcmp_comma := ,
+bsyn: ## LiveHD mapper comparison vs livehd+abc (usyn, usyn+bsyn, bsyn + diagnostics; physical proxy and ideal wires) into results-syn-bsyn-<host>.html
+	@LHDTRACK_EXTRA_FLOWS=$(subst $(lhdcmp_empty) $(lhdcmp_empty),$(lhdcmp_comma),$(LHDCMP_FLOWS)) $(LHDTRACK) run --tech asap7 \
+	  $(addprefix --flow ,$(LHDCMP_FLOWS)) --no-report $(RUN_ARGS) || true
+	@PYTHONPATH=$(ROOT)/src python3 -m lhdtrack.report.bsyn --root $(ROOT) --host $(HOST)
 
 abc-sn: ## Compare the slang/SN frontend with the shared LiveHD ABC backend on ASAP7
 	@python3 $(ROOT)/tools/run_abc_sn.py $(RUN_ARGS)

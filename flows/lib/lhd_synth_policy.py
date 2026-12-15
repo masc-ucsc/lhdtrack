@@ -87,7 +87,7 @@ def recorded_settings(commands: list[str]) -> dict[str, str]:
             if (key in selected or key.startswith(("pass.usyn.", "pass.color."))
                     or key in {"pass.abc.large_ge", "pass.abc.flatten"}
                     or key in {"pass.abc.delay", "synth.delay", "synth.delay_frac", "synth.mapper"}
-                    or key.startswith("synth.tune.")
+                    or key.startswith(("synth.tune.", "synth.backsynth."))
                     or key in {"synth.adder", "synth.multiplier", "synth.barrel",
                                "synth.block_size"}):
                 settings[key] = value

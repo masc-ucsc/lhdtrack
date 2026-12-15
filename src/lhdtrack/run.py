@@ -162,7 +162,9 @@ def plan(
                       "syn_lhd_pyrope_aegraph": "syn_lhd_pyrope", "sim_lhd_pyrope_aegraph_llvm": "sim_lhd_pyrope",
                       "lec_netlist_pyrope_usyn": "lec_netlist", "lec_netlist_rustsys": "lec_netlist", "lec_netlist_verilog_usyn": "lec_netlist", "lec_netlist_verilog": "lec_netlist", "lec_oracle_usyn": "lec_netlist", "lec_oracle_abc": "lec_netlist"}
         for extra in filter(None, os.environ.get("LHDTRACK_EXTRA_FLOWS", "").split(",")):
-            if extra_base.get(extra) in wanted and extra in flows and extra not in wanted:
+            # The LiveHD mapper comparison legs (flows/lib/lhd_compare.py) follow syn_lhd_verilog.
+            base = extra_base.get(extra) or ("syn_lhd_verilog" if extra.startswith("syn_lhdcmp_") else None)
+            if base in wanted and extra in flows and extra not in wanted:
                 wanted.append(extra)
         # Existing manifests declare the language leg. Measure both backends
         # without duplicating hundreds of otherwise unchanged fixture manifests.

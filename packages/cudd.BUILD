@@ -17,6 +17,8 @@ filegroup(
 # configure aborts with "could not determine /usr/bin/libtool interface".
 # Passing AR/RANLIB as configure arguments overrides that inherited environment
 # (and lands in the generated Makefile), so the archive step uses a real ar.
+# The inherited ARFLAGS/AR_FLAGS are libtool's (`-D -no_warning_for_no_symbols
+# -static`), which ar rejects ("illegal option -- D"), so they are reset too.
 configure_make(
     name = "cudd",
     configure_options = [
@@ -27,6 +29,8 @@ configure_make(
         "@platforms//os:macos": [
             "AR=/usr/bin/ar",
             "RANLIB=/usr/bin/ranlib",
+            "ARFLAGS=cr",
+            "AR_FLAGS=cr",
         ],
         "//conditions:default": [],
     }),
