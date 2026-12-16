@@ -1,30 +1,30 @@
-pub mod br_amba_iso_ds_fsm::[timecheck=false](align_and_hold_done:U1, clk:Clock, isolate_req:U1, resp_tracker_fifo_empty:U1, rst:U1) -> (align_and_hold_req:U1@[], isolate_done:U1@[], resp_tracker_isolate_req:U1@[]) {
+pub mod br_amba_iso_ds_fsm::[timecheck=false](clk:Clock, rst:U1, isolate_req:U1, align_and_hold_done:U1, resp_tracker_fifo_empty:U1) -> (isolate_done:U1@[], align_and_hold_req:U1@[], resp_tracker_isolate_req:U1@[]) {
   mut _mux_1:U2 = 0
   mut _mux_2:U2 = 0
   mut _mux_3:U2 = 0
-  reg state:U2:[async=false, initial=0, reset_pin=rst]
+  reg state:U2:[initial=0, reset_pin=rst, async=false] = nil
   mut state_next:U2 = 0
-  state_next = 0sb?
-  isolate_done = 0ub?
-  align_and_hold_req = 0ub?
-  resp_tracker_isolate_req = 0ub?
+  state_next = 0b?
+  isolate_done = 0b?
+  align_and_hold_req = 0b?
+  resp_tracker_isolate_req = 0b?
   match state {
     == 0 {
-      _mux_1 = if isolate_req != 0 { 1 } else { state }
+      _mux_1 = if isolate_req != 0 { 1 } else { state#[0..<2] }
       state_next = _mux_1
       align_and_hold_req = 0
       resp_tracker_isolate_req = 0
       isolate_done = 0
     }
     == 1 {
-      _mux_2 = if isolate_req == 0 { 2 } else { state }
+      _mux_2 = if isolate_req == 0 { 2 } else { state#[0..<2] }
       state_next = _mux_2
       align_and_hold_req = 0
       resp_tracker_isolate_req = 1
       isolate_done = 1
     }
     == 2 {
-      _mux_3 = if align_and_hold_done != 0 and resp_tracker_fifo_empty != 0 { 0 } else { state }
+      _mux_3 = if (align_and_hold_done != 0) and (resp_tracker_fifo_empty != 0) { 0 } else { state#[0..<2] }
       state_next = _mux_3
       align_and_hold_req = 1
       resp_tracker_isolate_req = 1

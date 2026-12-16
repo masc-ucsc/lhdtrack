@@ -3,11 +3,12 @@ const br_fifo_flops = import("br_fifo_flops.br_fifo_flops")
 const br_flow_fork = import("br_flow_fork.br_flow_fork")
 const br_flow_join = import("br_flow_join.br_flow_join")
 const br_flow_reg_both = import("br_flow_reg_both.br_flow_reg_both")
+const br_misc_unused = import("br_misc_unused.br_misc_unused")
 const br_amba = import("br_amba")
 
-pub mod br_amba_axi2axil_core_p1<AddrWidth=32, DataWidth=32, IdWidth=4, ReqUserWidth=8, RespUserWidth=8, ReqDataUserWidth=1, MaxOutstandingReqs=4, IsReadNotWrite=1>::[timecheck=false](axi_req_addr:U32, axi_req_burst:U2, axi_req_data:U32, axi_req_data_last:U1, axi_req_data_strb:U4, axi_req_data_user:U1, axi_req_data_valid:U1, axi_req_id:U4, axi_req_len:U8, axi_req_prot:U3, axi_req_size:U3, axi_req_user:U8, axi_req_valid:U1, axi_resp_ready:U1, axil_req_data_ready:U1, axil_req_ready:U1, axil_resp_data:U32, axil_resp_resp:U2, axil_resp_user:U8, axil_resp_valid:U1, clk:Clock, rst:U1) -> (axi_req_data_ready:U1@[], axi_req_ready:U1@[], axi_resp_data:U32@[], axi_resp_data_last:U1@[], axi_resp_id:U4@[], axi_resp_resp:U2@[], axi_resp_user:U8@[], axi_resp_valid:U1@[], axil_req_addr:U32@[], axil_req_data:U32@[], axil_req_data_strb:U4@[], axil_req_data_user:U1@[], axil_req_data_valid:U1@[], axil_req_prot:U3@[], axil_req_user:U8@[], axil_req_valid:U1@[], axil_resp_ready:U1@[]) {
-  mut _mux_11:U32 = 0
-  reg resp:U2:[async=false, initial=0, reset_pin=rst]
+pub mod br_amba_axi2axil_core_p1<AddrWidth=32, DataWidth=32, IdWidth=4, ReqUserWidth=8, RespUserWidth=8, ReqDataUserWidth=1, MaxOutstandingReqs=4, IsReadNotWrite=1>::[timecheck=false](clk:Clock, rst:U1, axi_req_addr:U32, axi_req_id:U4, axi_req_len:U8, axi_req_size:U3, axi_req_burst:U2, axi_req_prot:U3, axi_req_user:U8, axi_req_valid:U1, axi_req_data:U32, axi_req_data_strb:U4, axi_req_data_user:U1, axi_req_data_last:U1, axi_req_data_valid:U1, axi_resp_ready:U1, axil_req_ready:U1, axil_req_data_ready:U1, axil_resp_resp:U2, axil_resp_user:U8, axil_resp_data:U32, axil_resp_valid:U1) -> (axi_req_ready:U1@[], axi_req_data_ready:U1@[], axi_resp_id:U4@[], axi_resp_user:U8@[], axi_resp_resp:U2@[], axi_resp_data:U32@[], axi_resp_data_last:U1@[], axi_resp_valid:U1@[], axil_req_addr:U32@[], axil_req_prot:U3@[], axil_req_user:U8@[], axil_req_valid:U1@[], axil_req_data:U32@[], axil_req_data_strb:U4@[], axil_req_data_user:U1@[], axil_req_data_valid:U1@[], axil_resp_ready:U1@[]) {
+  mut _mux_21:U32 = 0
+  reg resp:U2:[initial=0, reset_pin=rst, async=false] = nil
   wire resp_fifo_pop_valid:U1 = nil
   wire resp_next:U2 = nil
   wire axi_resp_handshake:U1 = nil
@@ -20,74 +21,77 @@ pub mod br_amba_axi2axil_core_p1<AddrWidth=32, DataWidth=32, IdWidth=4, ReqUserW
   wire axi_resp_valid:U1 = nil
   wire axil_req_valid:U1 = nil
   wire axil_resp_ready:U1 = nil
-  mut next_address:U32 = 0
-  mut base_address:U32 = 0
-  mut wrap_mask:U32 = 0
-  mut align_mask:U32 = 0
+  mut _next_address_14:U32 = 0
+  mut _base_address_16:U32 = 0
+  mut _wrap_mask_17:U32 = 0
+  mut _align_mask_18:U32 = 0
+  br_misc_unused::[name=br_misc_unused_axi_req_data_last](`in` = axi_req_data_last)
+  br_misc_unused::[name=br_misc_unused_supported_burst_type](`in` = U1(axi_req_burst != br_amba.AxiBurstReserved))
+  br_misc_unused::[name=br_misc_unused_resp_fifo_pop_valid](`in` = resp_fifo_pop_valid)
   if not (rst != 0) {
-    if axi_resp_handshake != 0 or axil_resp_handshake != 0 {
+    if (axi_resp_handshake != 0) or (axil_resp_handshake != 0) {
       resp = resp_next
     }
   }
-  mut br_flow_reg_both_req = br_flow_reg_both::[name=br_flow_reg_both_req](clk=clk, rst=rst, push_valid=axi_req_valid, push_data=(axi_req_addr << 28) | (axi_req_id << 24) | (axi_req_len << 16) | (axi_req_size << 13) | (axi_req_burst << 11) | (axi_req_prot << 8) | axi_req_user, pop_ready=flow_reg_pop_ready)
-  const axi_req_len_reg = (br_flow_reg_both_req.pop_data >> 16)#[0..=7]
-  mut _b2i_2 = if br_flow_reg_both_req.pop_valid != 0 and flow_reg_pop_ready != 0 { 1 } else { 0 }
-  mut _b2i_3 = if axi_resp_valid != 0 and axi_resp_ready != 0 { 1 } else { 0 }
+  mut br_flow_reg_both_req = br_flow_reg_both::[name=br_flow_reg_both_req](clk = clk, rst = rst, push_valid = axi_req_valid, push_data = (axi_req_addr#[0..<32] << 28) | (axi_req_id#[0..<4] << 24) | (axi_req_len#[0..<8] << 16) | (axi_req_size#[0..<3] << 13) | (axi_req_burst#[0..<2] << 11) | (axi_req_prot#[0..<3] << 8) | axi_req_user#[0..<8], pop_ready = flow_reg_pop_ready)
+  const axi_req_len_reg__w1 = (br_flow_reg_both_req.pop_data >> 16)#[0..<8]
+  mut _b2i_2 = if (br_flow_reg_both_req.pop_valid != 0) and (flow_reg_pop_ready != 0) { 1 } else { 0 }
+  mut _b2i_3 = if (axi_resp_valid != 0) and (axi_resp_ready != 0) { 1 } else { 0 }
   axi_resp_handshake = _b2i_3
-  mut _b2i_4 = if axil_req_valid != 0 and axil_req_ready != 0 { 1 } else { 0 }
-  mut _b2i_5 = if axil_resp_valid != 0 and axil_resp_ready != 0 { 1 } else { 0 }
+  mut _b2i_4 = if (axil_req_valid != 0) and (axil_req_ready != 0) { 1 } else { 0 }
+  mut _b2i_5 = if (axil_resp_valid != 0) and (axil_resp_ready != 0) { 1 } else { 0 }
   axil_resp_handshake = _b2i_5
-  mut br_flow_fork_flow_reg_pop = br_flow_fork::[name=br_flow_fork_flow_reg_pop](clk=clk, rst=rst, push_valid=br_flow_reg_both_req.pop_valid, pop_ready=((axil_req_ready & 1) << 1) | (resp_fifo_push_ready & 1))
+  mut br_flow_fork_flow_reg_pop = br_flow_fork::[name=br_flow_fork_flow_reg_pop](clk = clk, rst = rst, push_valid = br_flow_reg_both_req.pop_valid, pop_ready = ((axil_req_ready & 1) << 1) | (resp_fifo_push_ready & 1))
   axil_req_valid = (br_flow_fork_flow_reg_pop.pop_valid_unstable >> 1) & 1
-  mut _b2i_6 = if br_flow_fork_flow_reg_pop.push_ready != 0 and is_last_req_beat != 0 { 1 } else { 0 }
+  mut _b2i_6 = if (br_flow_fork_flow_reg_pop.push_ready != 0) and (is_last_req_beat != 0) { 1 } else { 0 }
   flow_reg_pop_ready = _b2i_6
-  mut br_counter_incr_req = br_counter_incr::[name=br_counter_incr_req](clk=clk, rst=rst, reinit=_b2i_2, initial_value=0, incr_valid=_b2i_4, incr=1)
-  is_last_req_beat = U1(br_counter_incr_req.value == axi_req_len_reg)
-  const start_addr = (br_flow_reg_both_req.pop_data >> 28)#[0..=31]
-  const size = (br_flow_reg_both_req.pop_data >> 13)#[0..=2]
-  const burst_type = (br_flow_reg_both_req.pop_data >> 11)#[0..=1]
-  const index = br_counter_incr_req.value
-  next_address = 0sb?
-  base_address = 0sb?
-  wrap_mask = 0sb?
-  align_mask = 0sb?
-  const incr_address = (start_addr + (index << size)#[0..=31])#[0..=31]
-  match burst_type {
+  mut br_counter_incr_req = br_counter_incr::[name=br_counter_incr_req](clk = clk, rst = rst, reinit = _b2i_2, initial_value = 0, incr_valid = _b2i_4, incr = 1)
+  is_last_req_beat = U1(br_counter_incr_req.value == axi_req_len_reg__w1)
+  const _start_addr_9__w1 = (br_flow_reg_both_req.pop_data >> 28)#[0..<32]
+  const _size_10__w1 = (br_flow_reg_both_req.pop_data >> 13)#[0..<3]
+  const _burst_type_12__w1 = (br_flow_reg_both_req.pop_data >> 11)#[0..<2]
+  const _index_13__w1 = br_counter_incr_req.value
+  _next_address_14 = 0b?
+  _base_address_16 = 0b?
+  _wrap_mask_17 = 0b?
+  _align_mask_18 = 0b?
+  const _incr_address_15__w1 = (_start_addr_9__w1 + (_index_13__w1 << _size_10__w1)#[0..<32])#[0..<32]
+  match _burst_type_12__w1 {
     == br_amba.AxiBurstIncr {
-      align_mask = (0xffffffff << size)#[0..=31]
-      _mux_11 = if index == 0 { start_addr } else { incr_address & align_mask }
-      next_address = _mux_11
+      _align_mask_18 = (0xffffffff << _size_10__w1)#[0..<32]
+      _mux_21 = if _index_13__w1 == 0 { _start_addr_9__w1#[0..<32] } else { (_incr_address_15__w1 & _align_mask_18)#[0..<32] }
+      _next_address_14 = _mux_21
     }
     == br_amba.AxiBurstWrap {
-      wrap_mask = (((axi_req_len_reg + 1) << size)#[0..=31] - 1)#[0..=31]
-      base_address = start_addr & (~wrap_mask)
-      next_address = base_address | (incr_address & wrap_mask)
+      _wrap_mask_17 = (((axi_req_len_reg__w1 + 1) << _size_10__w1)#[0..<32] - 1)#[0..<32]
+      _base_address_16 = (_start_addr_9__w1 & (~_wrap_mask_17))#[0..<32]
+      _next_address_14 = (_base_address_16 | (_incr_address_15__w1 & _wrap_mask_17)#[0..<32])#[0..<32]
     }
     else {
-      next_address = start_addr
+      _next_address_14 = _start_addr_9__w1
     }
   }
-  mut br_fifo_flops_resp_tracker = br_fifo_flops::[name=br_fifo_flops_resp_tracker](clk=clk, rst=rst, push_valid=br_flow_fork_flow_reg_pop.pop_valid_unstable & 1, push_data=resp_fifo_push_data, pop_ready=resp_fifo_pop_ready)
+  mut br_fifo_flops_resp_tracker = br_fifo_flops::[name=br_fifo_flops_resp_tracker](clk = clk, rst = rst, push_valid = br_flow_fork_flow_reg_pop.pop_valid_unstable & 1, push_data = resp_fifo_push_data, pop_ready = resp_fifo_pop_ready)
   resp_fifo_push_ready = br_fifo_flops_resp_tracker.push_ready
   resp_fifo_pop_valid = br_fifo_flops_resp_tracker.pop_valid
-  resp_fifo_push_data = ((br_flow_reg_both_req.pop_data >> 24)#[0..=3] << 1) | (is_last_req_beat & 1)
-  mut _mux_12:U2 = if resp == br_amba.AxiRespOkay and axil_resp_resp != br_amba.AxiRespOkay { axil_resp_resp } else { resp }
-  mut _mux_13:U2 = if axi_resp_handshake != 0 { br_amba.AxiRespOkay#[0..=1] } else { _mux_12 }
-  resp_next = _mux_13
-  mut br_flow_join_axi_resp = br_flow_join::[name=br_flow_join_axi_resp](clk=clk, rst=rst, push_valid=((axil_resp_valid & 1) << 1) | (resp_fifo_pop_valid & 1), pop_ready=axi_resp_ready)
+  resp_fifo_push_data = ((br_flow_reg_both_req.pop_data >> 24)#[0..<4]#[0..<4] << 1) | (is_last_req_beat & 1)
+  mut _mux_22:U2 = if (resp == br_amba.AxiRespOkay) and (axil_resp_resp != br_amba.AxiRespOkay) { axil_resp_resp#[0..<2] } else { resp#[0..<2] }
+  mut _mux_23:U2 = if axi_resp_handshake != 0 { br_amba.AxiRespOkay#[0..<2] } else { _mux_22#[0..<2] }
+  resp_next = _mux_23
+  mut br_flow_join_axi_resp = br_flow_join::[name=br_flow_join_axi_resp](clk = clk, rst = rst, push_valid = ((axil_resp_valid & 1) << 1) | (resp_fifo_pop_valid & 1), pop_ready = axi_resp_ready)
   resp_fifo_pop_ready = br_flow_join_axi_resp.push_ready & 1
   axil_resp_ready = (br_flow_join_axi_resp.push_ready >> 1) & 1
   axi_resp_valid = br_flow_join_axi_resp.pop_valid
   axi_req_ready = br_flow_reg_both_req.push_ready
   axi_req_data_ready = axil_req_data_ready
-  axi_resp_id = (br_fifo_flops_resp_tracker.pop_data >> 1)#[0..=3]
+  axi_resp_id = (br_fifo_flops_resp_tracker.pop_data >> 1)#[0..<4]
   axi_resp_user = axil_resp_user
   axi_resp_resp = axil_resp_resp
   axi_resp_data = axil_resp_data
   axi_resp_data_last = br_fifo_flops_resp_tracker.pop_data & 1
-  axil_req_addr = next_address
-  axil_req_prot = (br_flow_reg_both_req.pop_data >> 8)#[0..=2]
-  axil_req_user = br_flow_reg_both_req.pop_data#[0..=7]
+  axil_req_addr = _next_address_14
+  axil_req_prot = (br_flow_reg_both_req.pop_data >> 8)#[0..<3]
+  axil_req_user = br_flow_reg_both_req.pop_data#[0..<8]
   axil_req_data = axi_req_data
   axil_req_data_strb = axi_req_data_strb
   axil_req_data_user = axi_req_data_user

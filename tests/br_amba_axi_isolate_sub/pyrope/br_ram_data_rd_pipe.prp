@@ -1,29 +1,29 @@
-const br_delay_valid_p1 = import("br_delay_valid.br_delay_valid")
+const br_delay_valid_p1 = import("br_delay_valid_p1.br_delay_valid_p1")
 
-pub mod br_ram_data_rd_pipe<Width=2, DepthTiles=1, WidthTiles=1, DepthStages=0, WidthStages=0, EnableAssertFinalNotValid=1>::[timecheck=false](clk:Clock, rst:Reset, tile_data:U2, tile_valid:U1) -> (data:U2@[], valid:U1@[]) {
+pub mod br_ram_data_rd_pipe<Width=2, DepthTiles=1, WidthTiles=1, DepthStages=0, WidthStages=0, EnableAssertFinalNotValid=1>::[timecheck=false](clk:Clock, rst:Reset, tile_valid:U1, tile_data:U2) -> (valid:U1@[], data:U2@[]) {
   mut row_valid:U1 = 0
   mut row_data:U2 = 0
-  mut tile_valid_q__wtmp:U1 = 0sb?
+  mut tile_valid_q__wtmp:U1 = 0b?
   wire tile_valid_q:U1 = nil
-  mut tile_data_q__wtmp:U2 = 0sb?
+  mut tile_data_q__wtmp:U2 = 0b?
   wire tile_data_q:U2 = nil
-  mut row_valid_q__wtmp:U1 = 0sb?
+  mut row_valid_q__wtmp:U1 = 0b?
   wire row_valid_q:U1 = nil
-  mut row_data_q__wtmp:U2 = 0sb?
+  mut row_data_q__wtmp:U2 = 0b?
   wire row_data_q:U2 = nil
-  row_valid = 0ub?
-  row_data = 0sb?
-  mut gen_d_0_gen_w_0_br_delay_valid_w = br_delay_valid_p1<Width=2>(in_valid=tile_valid & 1, `in`=tile_data)
-  tile_valid_q__wtmp#[0] = gen_d_0_gen_w_0_br_delay_valid_w.out_valid & 1
-  tile_data_q__wtmp#[0..=1] = gen_d_0_gen_w_0_br_delay_valid_w.out#[0..=1]
-  mut row_valid__w1 = row_valid
-  row_valid__w1#[0] = tile_valid_q & 1
-  mut row_data__w1 = row_data
-  row_data__w1#[0..=1] = tile_data_q
-  mut gen_d_0_br_delay_valid_d = br_delay_valid_p1<Width=2>(in_valid=row_valid__w1 & 1, `in`=row_data__w1#[0..=1])
-  row_valid_q__wtmp#[0] = gen_d_0_br_delay_valid_d.out_valid & 1
-  row_data_q__wtmp#[0..=1] = gen_d_0_br_delay_valid_d.out#[0..=1]
-  const data__w1 = row_data_q
+  row_valid = 0b?
+  row_data = 0b?
+  mut gen_d_0_gen_w_0_br_delay_valid_w = br_delay_valid_p1::[name=gen_d_0_gen_w_0_br_delay_valid_w](clk = clk, rst = rst, in_valid = tile_valid & 1, `in` = tile_data#[0..<2])
+  tile_valid_q__wtmp#[0..<1] = gen_d_0_gen_w_0_br_delay_valid_w.out_valid & 1
+  tile_data_q__wtmp#[0..<2] = gen_d_0_gen_w_0_br_delay_valid_w.out#[0..<2]
+  mut row_valid__w1:U1 = row_valid
+  row_valid__w1#[0..<1] = tile_valid_q & 1
+  mut row_data__w1:U2 = row_data
+  row_data__w1#[0..<2] = tile_data_q#[0..<2]
+  mut gen_d_0_br_delay_valid_d = br_delay_valid_p1::[name=gen_d_0_br_delay_valid_d](clk = clk, rst = rst, in_valid = row_valid__w1 & 1, `in` = row_data__w1#[0..<2])
+  row_valid_q__wtmp#[0..<1] = gen_d_0_br_delay_valid_d.out_valid & 1
+  row_data_q__wtmp#[0..<2] = gen_d_0_br_delay_valid_d.out#[0..<2]
+  const data__w1 = row_data_q#[0..<2]
   tile_valid_q = tile_valid_q__wtmp
   tile_data_q = tile_data_q__wtmp
   row_valid_q = row_valid_q__wtmp

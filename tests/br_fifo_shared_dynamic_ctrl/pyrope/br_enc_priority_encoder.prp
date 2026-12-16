@@ -1,16 +1,481 @@
-// Select count requesters in priority order; slot zero is the low n bits.
-// high reverses priority within each slot without changing the external lane order.
-pub comb br_enc_priority_encoder<n=32, count=2, high=false>(request:Unsigned(bits=n)) -> (out:Unsigned(bits=n*count)) {
-  cassert(n >= 1 and count >= 1 and count <= n)
-  mut remaining:Unsigned(bits=n) = 0
-  for bit in 0..<n {
-    remaining#[bit] = request#[if high { n - 1 - bit } else { bit }]
-  }
-  for slot in 0..<count {
-    const winner:Unsigned(bits=n) = remaining & -remaining
-    for bit in 0..<n {
-      out#[(slot*n) + bit] = winner#[if high { n - 1 - bit } else { bit }]
-    }
-    remaining ^= winner
-  }
+const br_misc_unused = import("br_misc_unused.br_misc_unused")
+
+pub mod br_enc_priority_encoder<NumRequesters=32, NumResults=2, MsbHighestPriority=0, MaxInHot=32>::[timecheck=false](clk:Clock, rst:Reset, `in`:(e31:U1, e30:U1, e29:U1, e28:U1, e27:U1, e26:U1, e25:U1, e24:U1, e23:U1, e22:U1, e21:U1, e20:U1, e19:U1, e18:U1, e17:U1, e16:U1, e15:U1, e14:U1, e13:U1, e12:U1, e11:U1, e10:U1, e9:U1, e8:U1, e7:U1, e6:U1, e5:U1, e4:U1, e3:U1, e2:U1, e1:U1, e0:U1)) -> (out:U64@[]) {
+  wire `out_internal[0]`:U1 = nil
+  wire `out_internal[1]`:U1 = nil
+  wire `out_internal[2]`:U1 = nil
+  wire `out_internal[3]`:U1 = nil
+  wire `out_internal[4]`:U1 = nil
+  wire `out_internal[5]`:U1 = nil
+  wire `out_internal[6]`:U1 = nil
+  wire `out_internal[7]`:U1 = nil
+  wire `out_internal[8]`:U1 = nil
+  wire `out_internal[9]`:U1 = nil
+  wire `out_internal[10]`:U1 = nil
+  wire `out_internal[11]`:U1 = nil
+  wire `out_internal[12]`:U1 = nil
+  wire `out_internal[13]`:U1 = nil
+  wire `out_internal[14]`:U1 = nil
+  wire `out_internal[15]`:U1 = nil
+  wire `out_internal[16]`:U1 = nil
+  wire `out_internal[17]`:U1 = nil
+  wire `out_internal[18]`:U1 = nil
+  wire `out_internal[19]`:U1 = nil
+  wire `out_internal[20]`:U1 = nil
+  wire `out_internal[21]`:U1 = nil
+  wire `out_internal[22]`:U1 = nil
+  wire `out_internal[23]`:U1 = nil
+  wire `out_internal[24]`:U1 = nil
+  wire `out_internal[25]`:U1 = nil
+  wire `out_internal[26]`:U1 = nil
+  wire `out_internal[27]`:U1 = nil
+  wire `out_internal[28]`:U1 = nil
+  wire `out_internal[29]`:U1 = nil
+  wire `out_internal[30]`:U1 = nil
+  wire `out_internal[31]`:U1 = nil
+  wire `out_internal[32]`:U1 = nil
+  wire `out_internal[33]`:U1 = nil
+  wire `out_internal[34]`:U1 = nil
+  wire `out_internal[35]`:U1 = nil
+  wire `out_internal[36]`:U1 = nil
+  wire `out_internal[37]`:U1 = nil
+  wire `out_internal[38]`:U1 = nil
+  wire `out_internal[39]`:U1 = nil
+  wire `out_internal[40]`:U1 = nil
+  wire `out_internal[41]`:U1 = nil
+  wire `out_internal[42]`:U1 = nil
+  wire `out_internal[43]`:U1 = nil
+  wire `out_internal[44]`:U1 = nil
+  wire `out_internal[45]`:U1 = nil
+  wire `out_internal[46]`:U1 = nil
+  wire `out_internal[47]`:U1 = nil
+  wire `out_internal[48]`:U1 = nil
+  wire `out_internal[49]`:U1 = nil
+  wire `out_internal[50]`:U1 = nil
+  wire `out_internal[51]`:U1 = nil
+  wire `out_internal[52]`:U1 = nil
+  wire `out_internal[53]`:U1 = nil
+  wire `out_internal[54]`:U1 = nil
+  wire `out_internal[55]`:U1 = nil
+  wire `out_internal[56]`:U1 = nil
+  wire `out_internal[57]`:U1 = nil
+  wire `out_internal[58]`:U1 = nil
+  wire `out_internal[59]`:U1 = nil
+  wire `out_internal[60]`:U1 = nil
+  wire `out_internal[61]`:U1 = nil
+  wire `out_internal[62]`:U1 = nil
+  wire `out_internal[63]`:U1 = nil
+  wire out_internal:U64 = nil
+  const in_internal__w1 = (`in`.e31 << 31) | (`in`.e30 << 30) | (`in`.e29 << 29) | (`in`.e28 << 28) | (`in`.e27 << 27) | (`in`.e26 << 26) | (`in`.e25 << 25) | (`in`.e24 << 24) | (`in`.e23 << 23) | (`in`.e22 << 22) | (`in`.e21 << 21) | (`in`.e20 << 20) | (`in`.e19 << 19) | (`in`.e18 << 18) | (`in`.e17 << 17) | (`in`.e16 << 16) | (`in`.e15 << 15) | (`in`.e14 << 14) | (`in`.e13 << 13) | (`in`.e12 << 12) | (`in`.e11 << 11) | (`in`.e10 << 10) | (`in`.e9 << 9) | (`in`.e8 << 8) | (`in`.e7 << 7) | (`in`.e6 << 6) | (`in`.e5 << 5) | (`in`.e4 << 4) | (`in`.e3 << 3) | (`in`.e2 << 2) | (`in`.e1 << 1) | `in`.e0
+  const gen_out_internal_0_in_masked__w1 = in_internal__w1
+  const t95 = gen_out_internal_0_in_masked__w1 & 1
+  `out_internal[0]` = t95
+  const t96 = gen_out_internal_0_in_masked__w1#[1..<2]
+  const t97 = t96 != 0
+  const t98 = gen_out_internal_0_in_masked__w1 & 1
+  const t99 = t98 == 0
+  const t100 = t97 and t99
+  `out_internal[1]` = U1(t100) & 1
+  const t102 = gen_out_internal_0_in_masked__w1#[2..<3]
+  const t103 = t102 != 0
+  const t104 = gen_out_internal_0_in_masked__w1#[0..<2]
+  const t105 = t104 == 0
+  const t106 = t103 and t105
+  `out_internal[2]` = U1(t106) & 1
+  const t108 = gen_out_internal_0_in_masked__w1#[3..<4]
+  const t109 = t108 != 0
+  const t110 = gen_out_internal_0_in_masked__w1#[0..<3]
+  const t111 = t110 == 0
+  const t112 = t109 and t111
+  `out_internal[3]` = U1(t112) & 1
+  const t114 = gen_out_internal_0_in_masked__w1#[4..<5]
+  const t115 = t114 != 0
+  const t116 = gen_out_internal_0_in_masked__w1#[0..<4]
+  const t117 = t116 == 0
+  const t118 = t115 and t117
+  `out_internal[4]` = U1(t118) & 1
+  const t120 = gen_out_internal_0_in_masked__w1#[5..<6]
+  const t121 = t120 != 0
+  const t122 = gen_out_internal_0_in_masked__w1#[0..<5]
+  const t123 = t122 == 0
+  const t124 = t121 and t123
+  `out_internal[5]` = U1(t124) & 1
+  const t126 = gen_out_internal_0_in_masked__w1#[6..<7]
+  const t127 = t126 != 0
+  const t128 = gen_out_internal_0_in_masked__w1#[0..<6]
+  const t129 = t128 == 0
+  const t130 = t127 and t129
+  `out_internal[6]` = U1(t130) & 1
+  const t132 = gen_out_internal_0_in_masked__w1#[7..<8]
+  const t133 = t132 != 0
+  const t134 = gen_out_internal_0_in_masked__w1#[0..<7]
+  const t135 = t134 == 0
+  const t136 = t133 and t135
+  `out_internal[7]` = U1(t136) & 1
+  const t138 = gen_out_internal_0_in_masked__w1#[8..<9]
+  const t139 = t138 != 0
+  const t140 = gen_out_internal_0_in_masked__w1#[0..<8]
+  const t141 = t140 == 0
+  const t142 = t139 and t141
+  `out_internal[8]` = U1(t142) & 1
+  const t144 = gen_out_internal_0_in_masked__w1#[9..<10]
+  const t145 = t144 != 0
+  const t146 = gen_out_internal_0_in_masked__w1#[0..<9]
+  const t147 = t146 == 0
+  const t148 = t145 and t147
+  `out_internal[9]` = U1(t148) & 1
+  const t150 = gen_out_internal_0_in_masked__w1#[10..<11]
+  const t151 = t150 != 0
+  const t152 = gen_out_internal_0_in_masked__w1#[0..<10]
+  const t153 = t152 == 0
+  const t154 = t151 and t153
+  `out_internal[10]` = U1(t154) & 1
+  const t156 = gen_out_internal_0_in_masked__w1#[11..<12]
+  const t157 = t156 != 0
+  const t158 = gen_out_internal_0_in_masked__w1#[0..<11]
+  const t159 = t158 == 0
+  const t160 = t157 and t159
+  `out_internal[11]` = U1(t160) & 1
+  const t162 = gen_out_internal_0_in_masked__w1#[12..<13]
+  const t163 = t162 != 0
+  const t164 = gen_out_internal_0_in_masked__w1#[0..<12]
+  const t165 = t164 == 0
+  const t166 = t163 and t165
+  `out_internal[12]` = U1(t166) & 1
+  const t168 = gen_out_internal_0_in_masked__w1#[13..<14]
+  const t169 = t168 != 0
+  const t170 = gen_out_internal_0_in_masked__w1#[0..<13]
+  const t171 = t170 == 0
+  const t172 = t169 and t171
+  `out_internal[13]` = U1(t172) & 1
+  const t174 = gen_out_internal_0_in_masked__w1#[14..<15]
+  const t175 = t174 != 0
+  const t176 = gen_out_internal_0_in_masked__w1#[0..<14]
+  const t177 = t176 == 0
+  const t178 = t175 and t177
+  `out_internal[14]` = U1(t178) & 1
+  const t180 = gen_out_internal_0_in_masked__w1#[15..<16]
+  const t181 = t180 != 0
+  const t182 = gen_out_internal_0_in_masked__w1#[0..<15]
+  const t183 = t182 == 0
+  const t184 = t181 and t183
+  `out_internal[15]` = U1(t184) & 1
+  const t186 = gen_out_internal_0_in_masked__w1#[16..<17]
+  const t187 = t186 != 0
+  const t188 = gen_out_internal_0_in_masked__w1#[0..<16]
+  const t189 = t188 == 0
+  const t190 = t187 and t189
+  `out_internal[16]` = U1(t190) & 1
+  const t192 = gen_out_internal_0_in_masked__w1#[17..<18]
+  const t193 = t192 != 0
+  const t194 = gen_out_internal_0_in_masked__w1#[0..<17]
+  const t195 = t194 == 0
+  const t196 = t193 and t195
+  `out_internal[17]` = U1(t196) & 1
+  const t198 = gen_out_internal_0_in_masked__w1#[18..<19]
+  const t199 = t198 != 0
+  const t200 = gen_out_internal_0_in_masked__w1#[0..<18]
+  const t201 = t200 == 0
+  const t202 = t199 and t201
+  `out_internal[18]` = U1(t202) & 1
+  const t204 = gen_out_internal_0_in_masked__w1#[19..<20]
+  const t205 = t204 != 0
+  const t206 = gen_out_internal_0_in_masked__w1#[0..<19]
+  const t207 = t206 == 0
+  const t208 = t205 and t207
+  `out_internal[19]` = U1(t208) & 1
+  const t210 = gen_out_internal_0_in_masked__w1#[20..<21]
+  const t211 = t210 != 0
+  const t212 = gen_out_internal_0_in_masked__w1#[0..<20]
+  const t213 = t212 == 0
+  const t214 = t211 and t213
+  `out_internal[20]` = U1(t214) & 1
+  const t216 = gen_out_internal_0_in_masked__w1#[21..<22]
+  const t217 = t216 != 0
+  const t218 = gen_out_internal_0_in_masked__w1#[0..<21]
+  const t219 = t218 == 0
+  const t220 = t217 and t219
+  `out_internal[21]` = U1(t220) & 1
+  const t222 = gen_out_internal_0_in_masked__w1#[22..<23]
+  const t223 = t222 != 0
+  const t224 = gen_out_internal_0_in_masked__w1#[0..<22]
+  const t225 = t224 == 0
+  const t226 = t223 and t225
+  `out_internal[22]` = U1(t226) & 1
+  const t228 = gen_out_internal_0_in_masked__w1#[23..<24]
+  const t229 = t228 != 0
+  const t230 = gen_out_internal_0_in_masked__w1#[0..<23]
+  const t231 = t230 == 0
+  const t232 = t229 and t231
+  `out_internal[23]` = U1(t232) & 1
+  const t234 = gen_out_internal_0_in_masked__w1#[24..<25]
+  const t235 = t234 != 0
+  const t236 = gen_out_internal_0_in_masked__w1#[0..<24]
+  const t237 = t236 == 0
+  const t238 = t235 and t237
+  `out_internal[24]` = U1(t238) & 1
+  const t240 = gen_out_internal_0_in_masked__w1#[25..<26]
+  const t241 = t240 != 0
+  const t242 = gen_out_internal_0_in_masked__w1#[0..<25]
+  const t243 = t242 == 0
+  const t244 = t241 and t243
+  `out_internal[25]` = U1(t244) & 1
+  const t246 = gen_out_internal_0_in_masked__w1#[26..<27]
+  const t247 = t246 != 0
+  const t248 = gen_out_internal_0_in_masked__w1#[0..<26]
+  const t249 = t248 == 0
+  const t250 = t247 and t249
+  `out_internal[26]` = U1(t250) & 1
+  const t252 = gen_out_internal_0_in_masked__w1#[27..<28]
+  const t253 = t252 != 0
+  const t254 = gen_out_internal_0_in_masked__w1#[0..<27]
+  const t255 = t254 == 0
+  const t256 = t253 and t255
+  `out_internal[27]` = U1(t256) & 1
+  const t258 = gen_out_internal_0_in_masked__w1#[28..<29]
+  const t259 = t258 != 0
+  const t260 = gen_out_internal_0_in_masked__w1#[0..<28]
+  const t261 = t260 == 0
+  const t262 = t259 and t261
+  `out_internal[28]` = U1(t262) & 1
+  const t264 = gen_out_internal_0_in_masked__w1#[29..<30]
+  const t265 = t264 != 0
+  const t266 = gen_out_internal_0_in_masked__w1#[0..<29]
+  const t267 = t266 == 0
+  const t268 = t265 and t267
+  `out_internal[29]` = U1(t268) & 1
+  const t270 = gen_out_internal_0_in_masked__w1#[30..<31]
+  const t271 = t270 != 0
+  const t272 = gen_out_internal_0_in_masked__w1#[0..<30]
+  const t273 = t272 == 0
+  const t274 = t271 and t273
+  `out_internal[30]` = U1(t274) & 1
+  const t276 = gen_out_internal_0_in_masked__w1#[31..<32]
+  const t277 = t276 != 0
+  const t278 = gen_out_internal_0_in_masked__w1#[0..<31]
+  const t279 = t278 == 0
+  const t280 = t277 and t279
+  `out_internal[31]` = U1(t280) & 1
+  const gen_out_internal_1_in_masked__w1 = in_internal__w1
+  const t284 = gen_out_internal_1_in_masked__w1 & (~((`out_internal[31]` << 31) | (`out_internal[30]` << 30) | (`out_internal[29]` << 29) | (`out_internal[28]` << 28) | (`out_internal[27]` << 27) | (`out_internal[26]` << 26) | (`out_internal[25]` << 25) | (`out_internal[24]` << 24) | (`out_internal[23]` << 23) | (`out_internal[22]` << 22) | (`out_internal[21]` << 21) | (`out_internal[20]` << 20) | (`out_internal[19]` << 19) | (`out_internal[18]` << 18) | (`out_internal[17]` << 17) | (`out_internal[16]` << 16) | (`out_internal[15]` << 15) | (`out_internal[14]` << 14) | (`out_internal[13]` << 13) | (`out_internal[12]` << 12) | (`out_internal[11]` << 11) | (`out_internal[10]` << 10) | (`out_internal[9]` << 9) | (`out_internal[8]` << 8) | (`out_internal[7]` << 7) | (`out_internal[6]` << 6) | (`out_internal[5]` << 5) | (`out_internal[4]` << 4) | (`out_internal[3]` << 3) | (`out_internal[2]` << 2) | (`out_internal[1]` << 1) | `out_internal[0]`)#[0..=31])
+  const t285 = t284#[0..<32]
+  const gen_out_internal_1_in_masked__w2 = t285
+  `out_internal[32]` = 0
+  const t286 = gen_out_internal_1_in_masked__w2 & 1
+  br_misc_unused::[name=gen_out_internal_1_gen_out_masked_lsb_tieoff_br_misc_unused_in_masked_0](`in` = t286)
+  const t287 = gen_out_internal_1_in_masked__w2#[1..<2]
+  `out_internal[33]` = t287
+  const t288 = gen_out_internal_1_in_masked__w2#[2..<3]
+  const t289 = t288 != 0
+  const t290 = gen_out_internal_1_in_masked__w2#[1..<2]
+  const t291 = t290 == 0
+  const t292 = t289 and t291
+  mut _b2i_32 = if t292 { 1 } else { 0 }
+  `out_internal[34]` = _b2i_32 & 1
+  const t294 = gen_out_internal_1_in_masked__w2#[3..<4]
+  const t295 = t294 != 0
+  const t296 = gen_out_internal_1_in_masked__w2#[1..<3]
+  const t297 = t296 == 0
+  const t298 = t295 and t297
+  mut _b2i_33 = if t298 { 1 } else { 0 }
+  `out_internal[35]` = _b2i_33 & 1
+  const t300 = gen_out_internal_1_in_masked__w2#[4..<5]
+  const t301 = t300 != 0
+  const t302 = gen_out_internal_1_in_masked__w2#[1..<4]
+  const t303 = t302 == 0
+  const t304 = t301 and t303
+  mut _b2i_34 = if t304 { 1 } else { 0 }
+  `out_internal[36]` = _b2i_34 & 1
+  const t306 = gen_out_internal_1_in_masked__w2#[5..<6]
+  const t307 = t306 != 0
+  const t308 = gen_out_internal_1_in_masked__w2#[1..<5]
+  const t309 = t308 == 0
+  const t310 = t307 and t309
+  mut _b2i_35 = if t310 { 1 } else { 0 }
+  `out_internal[37]` = _b2i_35 & 1
+  const t312 = gen_out_internal_1_in_masked__w2#[6..<7]
+  const t313 = t312 != 0
+  const t314 = gen_out_internal_1_in_masked__w2#[1..<6]
+  const t315 = t314 == 0
+  const t316 = t313 and t315
+  mut _b2i_36 = if t316 { 1 } else { 0 }
+  `out_internal[38]` = _b2i_36 & 1
+  const t318 = gen_out_internal_1_in_masked__w2#[7..<8]
+  const t319 = t318 != 0
+  const t320 = gen_out_internal_1_in_masked__w2#[1..<7]
+  const t321 = t320 == 0
+  const t322 = t319 and t321
+  mut _b2i_37 = if t322 { 1 } else { 0 }
+  `out_internal[39]` = _b2i_37 & 1
+  const t324 = gen_out_internal_1_in_masked__w2#[8..<9]
+  const t325 = t324 != 0
+  const t326 = gen_out_internal_1_in_masked__w2#[1..<8]
+  const t327 = t326 == 0
+  const t328 = t325 and t327
+  mut _b2i_38 = if t328 { 1 } else { 0 }
+  `out_internal[40]` = _b2i_38 & 1
+  const t330 = gen_out_internal_1_in_masked__w2#[9..<10]
+  const t331 = t330 != 0
+  const t332 = gen_out_internal_1_in_masked__w2#[1..<9]
+  const t333 = t332 == 0
+  const t334 = t331 and t333
+  mut _b2i_39 = if t334 { 1 } else { 0 }
+  `out_internal[41]` = _b2i_39 & 1
+  const t336 = gen_out_internal_1_in_masked__w2#[10..<11]
+  const t337 = t336 != 0
+  const t338 = gen_out_internal_1_in_masked__w2#[1..<10]
+  const t339 = t338 == 0
+  const t340 = t337 and t339
+  mut _b2i_40 = if t340 { 1 } else { 0 }
+  `out_internal[42]` = _b2i_40 & 1
+  const t342 = gen_out_internal_1_in_masked__w2#[11..<12]
+  const t343 = t342 != 0
+  const t344 = gen_out_internal_1_in_masked__w2#[1..<11]
+  const t345 = t344 == 0
+  const t346 = t343 and t345
+  mut _b2i_41 = if t346 { 1 } else { 0 }
+  `out_internal[43]` = _b2i_41 & 1
+  const t348 = gen_out_internal_1_in_masked__w2#[12..<13]
+  const t349 = t348 != 0
+  const t350 = gen_out_internal_1_in_masked__w2#[1..<12]
+  const t351 = t350 == 0
+  const t352 = t349 and t351
+  mut _b2i_42 = if t352 { 1 } else { 0 }
+  `out_internal[44]` = _b2i_42 & 1
+  const t354 = gen_out_internal_1_in_masked__w2#[13..<14]
+  const t355 = t354 != 0
+  const t356 = gen_out_internal_1_in_masked__w2#[1..<13]
+  const t357 = t356 == 0
+  const t358 = t355 and t357
+  mut _b2i_43 = if t358 { 1 } else { 0 }
+  `out_internal[45]` = _b2i_43 & 1
+  const t360 = gen_out_internal_1_in_masked__w2#[14..<15]
+  const t361 = t360 != 0
+  const t362 = gen_out_internal_1_in_masked__w2#[1..<14]
+  const t363 = t362 == 0
+  const t364 = t361 and t363
+  mut _b2i_44 = if t364 { 1 } else { 0 }
+  `out_internal[46]` = _b2i_44 & 1
+  const t366 = gen_out_internal_1_in_masked__w2#[15..<16]
+  const t367 = t366 != 0
+  const t368 = gen_out_internal_1_in_masked__w2#[1..<15]
+  const t369 = t368 == 0
+  const t370 = t367 and t369
+  mut _b2i_45 = if t370 { 1 } else { 0 }
+  `out_internal[47]` = _b2i_45 & 1
+  const t372 = gen_out_internal_1_in_masked__w2#[16..<17]
+  const t373 = t372 != 0
+  const t374 = gen_out_internal_1_in_masked__w2#[1..<16]
+  const t375 = t374 == 0
+  const t376 = t373 and t375
+  mut _b2i_46 = if t376 { 1 } else { 0 }
+  `out_internal[48]` = _b2i_46 & 1
+  const t378 = gen_out_internal_1_in_masked__w2#[17..<18]
+  const t379 = t378 != 0
+  const t380 = gen_out_internal_1_in_masked__w2#[1..<17]
+  const t381 = t380 == 0
+  const t382 = t379 and t381
+  mut _b2i_47 = if t382 { 1 } else { 0 }
+  `out_internal[49]` = _b2i_47 & 1
+  const t384 = gen_out_internal_1_in_masked__w2#[18..<19]
+  const t385 = t384 != 0
+  const t386 = gen_out_internal_1_in_masked__w2#[1..<18]
+  const t387 = t386 == 0
+  const t388 = t385 and t387
+  mut _b2i_48 = if t388 { 1 } else { 0 }
+  `out_internal[50]` = _b2i_48 & 1
+  const t390 = gen_out_internal_1_in_masked__w2#[19..<20]
+  const t391 = t390 != 0
+  const t392 = gen_out_internal_1_in_masked__w2#[1..<19]
+  const t393 = t392 == 0
+  const t394 = t391 and t393
+  mut _b2i_49 = if t394 { 1 } else { 0 }
+  `out_internal[51]` = _b2i_49 & 1
+  const t396 = gen_out_internal_1_in_masked__w2#[20..<21]
+  const t397 = t396 != 0
+  const t398 = gen_out_internal_1_in_masked__w2#[1..<20]
+  const t399 = t398 == 0
+  const t400 = t397 and t399
+  mut _b2i_50 = if t400 { 1 } else { 0 }
+  `out_internal[52]` = _b2i_50 & 1
+  const t402 = gen_out_internal_1_in_masked__w2#[21..<22]
+  const t403 = t402 != 0
+  const t404 = gen_out_internal_1_in_masked__w2#[1..<21]
+  const t405 = t404 == 0
+  const t406 = t403 and t405
+  mut _b2i_51 = if t406 { 1 } else { 0 }
+  `out_internal[53]` = _b2i_51 & 1
+  const t408 = gen_out_internal_1_in_masked__w2#[22..<23]
+  const t409 = t408 != 0
+  const t410 = gen_out_internal_1_in_masked__w2#[1..<22]
+  const t411 = t410 == 0
+  const t412 = t409 and t411
+  mut _b2i_52 = if t412 { 1 } else { 0 }
+  `out_internal[54]` = _b2i_52 & 1
+  const t414 = gen_out_internal_1_in_masked__w2#[23..<24]
+  const t415 = t414 != 0
+  const t416 = gen_out_internal_1_in_masked__w2#[1..<23]
+  const t417 = t416 == 0
+  const t418 = t415 and t417
+  mut _b2i_53 = if t418 { 1 } else { 0 }
+  `out_internal[55]` = _b2i_53 & 1
+  const t420 = gen_out_internal_1_in_masked__w2#[24..<25]
+  const t421 = t420 != 0
+  const t422 = gen_out_internal_1_in_masked__w2#[1..<24]
+  const t423 = t422 == 0
+  const t424 = t421 and t423
+  mut _b2i_54 = if t424 { 1 } else { 0 }
+  `out_internal[56]` = _b2i_54 & 1
+  const t426 = gen_out_internal_1_in_masked__w2#[25..<26]
+  const t427 = t426 != 0
+  const t428 = gen_out_internal_1_in_masked__w2#[1..<25]
+  const t429 = t428 == 0
+  const t430 = t427 and t429
+  mut _b2i_55 = if t430 { 1 } else { 0 }
+  `out_internal[57]` = _b2i_55 & 1
+  const t432 = gen_out_internal_1_in_masked__w2#[26..<27]
+  const t433 = t432 != 0
+  const t434 = gen_out_internal_1_in_masked__w2#[1..<26]
+  const t435 = t434 == 0
+  const t436 = t433 and t435
+  mut _b2i_56 = if t436 { 1 } else { 0 }
+  `out_internal[58]` = _b2i_56 & 1
+  const t438 = gen_out_internal_1_in_masked__w2#[27..<28]
+  const t439 = t438 != 0
+  const t440 = gen_out_internal_1_in_masked__w2#[1..<27]
+  const t441 = t440 == 0
+  const t442 = t439 and t441
+  mut _b2i_57 = if t442 { 1 } else { 0 }
+  `out_internal[59]` = _b2i_57 & 1
+  const t444 = gen_out_internal_1_in_masked__w2#[28..<29]
+  const t445 = t444 != 0
+  const t446 = gen_out_internal_1_in_masked__w2#[1..<28]
+  const t447 = t446 == 0
+  const t448 = t445 and t447
+  mut _b2i_58 = if t448 { 1 } else { 0 }
+  `out_internal[60]` = _b2i_58 & 1
+  const t450 = gen_out_internal_1_in_masked__w2#[29..<30]
+  const t451 = t450 != 0
+  const t452 = gen_out_internal_1_in_masked__w2#[1..<29]
+  const t453 = t452 == 0
+  const t454 = t451 and t453
+  mut _b2i_59 = if t454 { 1 } else { 0 }
+  `out_internal[61]` = _b2i_59 & 1
+  const t456 = gen_out_internal_1_in_masked__w2#[30..<31]
+  const t457 = t456 != 0
+  const t458 = gen_out_internal_1_in_masked__w2#[1..<30]
+  const t459 = t458 == 0
+  const t460 = t457 and t459
+  mut _b2i_60 = if t460 { 1 } else { 0 }
+  `out_internal[62]` = _b2i_60 & 1
+  const t462 = gen_out_internal_1_in_masked__w2#[31..<32]
+  const t463 = t462 != 0
+  const t464 = gen_out_internal_1_in_masked__w2#[1..<31]
+  const t465 = t464 == 0
+  const t466 = t463 and t465
+  mut _b2i_61 = if t466 { 1 } else { 0 }
+  `out_internal[63]` = _b2i_61 & 1
+  const out__w1 = out_internal
+  out_internal = (`out_internal[63]` << 63) | (`out_internal[62]` << 62) | (`out_internal[61]` << 61) | (`out_internal[60]` << 60) | (`out_internal[59]` << 59) | (`out_internal[58]` << 58) | (`out_internal[57]` << 57) | (`out_internal[56]` << 56) | (`out_internal[55]` << 55) | (`out_internal[54]` << 54) | (`out_internal[53]` << 53) | (`out_internal[52]` << 52) | (`out_internal[51]` << 51) | (`out_internal[50]` << 50) | (`out_internal[49]` << 49) | (`out_internal[48]` << 48) | (`out_internal[47]` << 47) | (`out_internal[46]` << 46) | (`out_internal[45]` << 45) | (`out_internal[44]` << 44) | (`out_internal[43]` << 43) | (`out_internal[42]` << 42) | (`out_internal[41]` << 41) | (`out_internal[40]` << 40) | (`out_internal[39]` << 39) | (`out_internal[38]` << 38) | (`out_internal[37]` << 37) | (`out_internal[36]` << 36) | (`out_internal[35]` << 35) | (`out_internal[34]` << 34) | (`out_internal[33]` << 33) | (`out_internal[32]` << 32) | (`out_internal[31]` << 31) | (`out_internal[30]` << 30) | (`out_internal[29]` << 29) | (`out_internal[28]` << 28) | (`out_internal[27]` << 27) | (`out_internal[26]` << 26) | (`out_internal[25]` << 25) | (`out_internal[24]` << 24) | (`out_internal[23]` << 23) | (`out_internal[22]` << 22) | (`out_internal[21]` << 21) | (`out_internal[20]` << 20) | (`out_internal[19]` << 19) | (`out_internal[18]` << 18) | (`out_internal[17]` << 17) | (`out_internal[16]` << 16) | (`out_internal[15]` << 15) | (`out_internal[14]` << 14) | (`out_internal[13]` << 13) | (`out_internal[12]` << 12) | (`out_internal[11]` << 11) | (`out_internal[10]` << 10) | (`out_internal[9]` << 9) | (`out_internal[8]` << 8) | (`out_internal[7]` << 7) | (`out_internal[6]` << 6) | (`out_internal[5]` << 5) | (`out_internal[4]` << 4) | (`out_internal[3]` << 3) | (`out_internal[2]` << 2) | (`out_internal[1]` << 1) | `out_internal[0]`
+  out = out__w1
 }

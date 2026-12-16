@@ -1,26 +1,26 @@
-pub mod br_delay_valid_p4<Width=2, NumStages=1, FirstStageUngated=0, EnableAssertFinalNotValid=1>::[timecheck=false](clk:Clock, `in`:U2, in_valid:U1, rst:U1) -> (out:U2@[], out_stages:U4@[], out_valid:U1@[], out_valid_stages:U2@[]) {
-  reg stage_valid___q:U2
+pub mod br_delay_valid_p4<Width=2, NumStages=1, FirstStageUngated=0, EnableAssertFinalNotValid=1>::[timecheck=false](clk:Clock, rst:U1, in_valid:U1, `in`:U2) -> (out_valid:U1@[], out:U2@[], out_valid_stages:U2@[], out_stages:U4@[]) {
+  reg stage_valid___q:U2:[reset_pin=false] = 0b?
   mut stage_valid__composite:U2 = 0
   wire stage_valid:U2 = nil
-  reg stage___q:U4
+  reg stage___q:U4:[reset_pin=false] = 0b?
   mut stage__composite:U4 = 0
   wire `stage`:U4 = nil
   stage_valid__composite = stage_valid___q
   stage__composite = stage___q
-  mut stage_valid__composite__w1 = stage_valid__composite
-  stage_valid__composite__w1#[0] = in_valid & 1
-  mut stage__composite__w1 = stage__composite
-  stage__composite__w1#[0..=1] = `in`
+  mut stage_valid__composite__w1:U2 = stage_valid__composite
+  stage_valid__composite__w1#[0..<1] = in_valid & 1
+  mut stage__composite__w1:U4 = stage__composite
+  stage__composite__w1#[0..<2] = `in`#[0..<2]
   if rst != 0 {
-    stage_valid___q#[1] = 0
+    stage_valid___q#[1..<2] = 0
   } else {
-    stage_valid___q#[1] = stage_valid & 1
+    stage_valid___q#[1..<2] = stage_valid & 1
   }
   if (stage_valid & 1) != 0 {
-    stage___q#[2..=3] = `stage`#[0..=1]
+    stage___q#[2..<4] = `stage`#[0..<2]
   }
   const out_valid__w1 = (stage_valid >> NumStages) & 1
-  const out__w1 = (`stage` >> (NumStages*2))#[0..=1]
+  const out__w1 = (`stage` >> (NumStages * 2))#[0..<2]
   const out_valid_stages__w1 = stage_valid
   const out_stages__w1 = `stage`
   stage_valid = stage_valid__composite__w1

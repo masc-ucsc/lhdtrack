@@ -1,15 +1,15 @@
-pub mod br_ram_initializer::[timecheck=false](clk:Clock, initial_value:U32, rst:U1, start:U1) -> (busy:U1@[], wr_addr:U4@[], wr_data:U32@[], wr_valid:U1@[]) {
-  reg wr_addr:U4:[async=false, initial=0, reset_pin=rst]
-  reg state:U1:[async=false, initial=0, reset_pin=rst]
+pub mod br_ram_initializer::[timecheck=false](clk:Clock, rst:U1, initial_value:U32, start:U1) -> (busy:U1@[], wr_valid:U1@[], wr_addr:U4@[], wr_data:U32@[]) {
+  reg wr_addr:U4:[initial=0, reset_pin=rst, async=false] = nil
+  reg state:U1:[initial=0, reset_pin=rst, async=false] = nil
   mut state_next:U1 = 0
   mut wr_addr_next:U4 = 0
-  state_next = 0ub?
-  wr_addr_next = 0sb?
+  state_next = 0b?
+  wr_addr_next = 0b?
   mut _b2i_1 = if state == 1 { 1 } else { 0 }
   const wr_valid__w1 = _b2i_1
   mut _b2i_2 = if state == 1 { 1 } else { 0 }
-  wr_addr_next = (wr_addr + 1)#[0..=3]
   state_next = state
+  wr_addr_next = (wr_addr + 1)#[0..<4]
   match state {
     == 0 {
       if start != 0 {
@@ -23,7 +23,7 @@ pub mod br_ram_initializer::[timecheck=false](clk:Clock, initial_value:U32, rst:
       }
     }
     else {
-      state_next = 0ub?
+      state_next = 0b?
     }
   }
   if not (rst != 0) {

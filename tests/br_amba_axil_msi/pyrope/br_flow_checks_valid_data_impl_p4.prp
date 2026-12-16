@@ -1,0 +1,5 @@
+const br_misc_unused_p5 = import("br_misc_unused_p5.br_misc_unused_p5")
+
+pub mod br_flow_checks_valid_data_impl_p4<NumFlows=1, Width=36, EnableCoverBackpressure=1, NumBackpressureCheckFlows=1, EnableAssertValidStability=1, EnableAssertDataStability=1, EnableAssertDataKnown=1, EnableAssertFinalNotValid=1, EnableAssertNoBackpressure=0>::[timecheck=false](clk:Clock, rst:U1, valid:U1, ready:U1, data:U36) -> () {
+  br_misc_unused_p5::[name=br_misc_unused_all_unused](`in` = ((rst & 1) << 38) | ((valid & 1) << 37) | ((ready & 1) << 36) | data#[0..<36])
+}

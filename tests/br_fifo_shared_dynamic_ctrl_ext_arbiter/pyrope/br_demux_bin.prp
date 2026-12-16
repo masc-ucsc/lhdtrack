@@ -1,9 +1,10 @@
-pub comb br_demux_bin<NumSymbolsOut=2, SymbolWidth=5, EnableAssertFinalNotValid=1>::[timecheck=false](`in`:U5, in_valid:U1, select:U1) -> (out:U10, out_valid:U2) {
-  out_valid = 0sb?
+pub comb br_demux_bin<NumSymbolsOut=2, SymbolWidth=5, EnableAssertFinalNotValid=1>::[timecheck=false](select:U1, in_valid:U1, `in`:U5) -> (out_valid:U2, out:U10) {
+  out_valid = 0b?
   mut out_valid__w1 = out_valid
-  out_valid__w1#[0] = U1(in_valid != 0 and select == 0) & 1
+  out_valid__w1#[0..<1] = U1((in_valid != 0) and (select == 0)) & 1
   mut out_valid__w2 = out_valid__w1
-  out_valid__w2#[1] = U1(in_valid != 0 and select == 1) & 1
+  out_valid__w2#[1..<2] = U1((in_valid != 0) and (select == 1)) & 1
+  const t10 = `in`#[0..<5]
   out_valid = out_valid__w2
-  out = `in` | (`in` << 5)
+  out = t10 | (t10 << 5)
 }
