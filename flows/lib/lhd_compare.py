@@ -50,8 +50,10 @@ PROFILES = {
     "ideal": ("Ideal wires (OpenSTA comparison)", "OpenSTA"),
 }
 
-# Common to every leg: no incremental reuse, so synthesis time is a cold run.
-COMMON = ("lhd.incremental=false",)
+# Common to every leg: no incremental reuse, so synthesis time is a cold run,
+# and a fixed 8 worker threads so CPU/wall compare fairly against the other
+# tools (OpenROAD runs with 8 threads too; yosys+abc and xlsynth are serial).
+COMMON = ("lhd.incremental=false", "lhd.jobs=8")
 
 
 def profile_settings(profile: str, tech: str) -> tuple[str, ...]:
