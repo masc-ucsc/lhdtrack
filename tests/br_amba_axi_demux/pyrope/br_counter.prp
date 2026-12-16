@@ -1,12 +1,12 @@
-pub mod br_counter<MaxValueWidth=32, MaxChangeWidth=32, MaxValue=4, MaxChange=1, MaxIncrement=1, MaxDecrement=1, EnableWrap=0, EnableReinitAndChange=0, EnableSaturate=0, EnableAssertFinalNotValid=1, EnableCoverZeroChange=1, EnableCoverReinit=1, EnableCoverReinitAndChange=1, EnableCoverReinitNoChange=1, EnableCoverIncrementAndDecrement=1, EnableAssertFinalInitialValue=1>::[timecheck=false](clk:Clock, decr:U1, decr_valid:U1, incr:U1, incr_valid:U1, initial_value:U3, reinit:U1, rst:U1) -> (value:U3@[], value_next:U3@[]) {
-  reg value:U3
+pub mod br_counter<MaxValueWidth=32, MaxChangeWidth=32, MaxValue=4, MaxChange=1, MaxIncrement=1, MaxDecrement=1, EnableWrap=0, EnableReinitAndChange=0, EnableSaturate=0, EnableAssertFinalNotValid=1, EnableCoverZeroChange=1, EnableCoverReinit=1, EnableCoverReinitAndChange=1, EnableCoverReinitNoChange=1, EnableCoverIncrementAndDecrement=1, EnableAssertFinalInitialValue=1>::[timecheck=false](clk:Clock, rst:U1, reinit:U1, initial_value:U3, incr_valid:U1, incr:U1, decr_valid:U1, decr:U1) -> (value:U3@[], value_next:U3@[]) {
+  reg value:U3:[reset_pin=false] = 0b?
   mut _mux_2:U1 = if incr_valid != 0 { incr & 1 } else { 0 }
   mut _mux_3:U1 = if decr_valid != 0 { decr & 1 } else { 0 }
-  mut _mux_4:U3 = if reinit != 0 { initial_value } else { ((value + _mux_2)#[0..=2] - _mux_3)#[0..=2] }
-  const value_next__w1 = _mux_4
+  mut _mux_4:U3 = if reinit != 0 { initial_value#[0..<3] } else { ((value + _mux_2)#[0..<3] - _mux_3)#[0..<3] }
+  const value_next__w1 = _mux_4#[0..<3]
   if rst != 0 {
     value = initial_value
-  } elif U1(reinit != 0 or incr_valid != 0 or decr_valid != 0) != 0 {
+  } elif U1((reinit != 0) or (incr_valid != 0) or (decr_valid != 0)) != 0 {
     value = value_next__w1
   }
   value_next = value_next__w1

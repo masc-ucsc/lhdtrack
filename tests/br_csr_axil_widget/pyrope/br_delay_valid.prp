@@ -1,7 +1,14 @@
-// Zero-stage valid/payload passthrough shared by the pinned width variants.
-pub comb br_delay_valid<Width=55>(`in`:Unsigned(bits=Width), in_valid:U1) -> (out:Unsigned(bits=Width), out_stages:Unsigned(bits=Width), out_valid:U1, out_valid_stages:U1) {
-  out = `in`
-  out_stages = `in`
-  out_valid = in_valid
-  out_valid_stages = in_valid
+pub mod br_delay_valid<Width=55, NumStages=0, FirstStageUngated=0, EnableAssertFinalNotValid=1>::[timecheck=false](clk:Clock, rst:Reset, in_valid:U1, `in`:U55) -> (out_valid:U1@[], out:U55@[], out_valid_stages:U1@[], out_stages:U55@[]) {
+  mut stage_valid:U1 = 0
+  mut `stage`:U55 = 0
+  stage_valid = 0b?
+  `stage` = 0b?
+  mut stage_valid__w1:U1 = stage_valid
+  stage_valid__w1#[0..<1] = in_valid & 1
+  mut stage__w1:U55 = `stage`
+  stage__w1#[0..<55] = `in`#[0..<55]
+  out_valid = (stage_valid__w1 >> NumStages) & 1
+  out = (stage__w1 >> (NumStages * 55))#[0..<55]
+  out_valid_stages = stage_valid__w1
+  out_stages = stage__w1
 }

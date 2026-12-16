@@ -1,10 +1,10 @@
-pub comb br_demux_bin_p1::[timecheck=false](`in`:U32, in_valid:U1, select:U1) -> (out:U64, out_valid:U2) {
-  out_valid = 0sb?
+pub comb br_demux_bin_p1<NumSymbolsOut=2, SymbolWidth=32, EnableAssertFinalNotValid=1>::[timecheck=false](select:U1, in_valid:U1, `in`:U32) -> (out_valid:U2, out:U64) {
+  out_valid = 0b?
   mut out_valid__w1 = out_valid
-  out_valid__w1#[0] = Unsigned(in_valid != 0 and select == 0) & 1
+  out_valid__w1#[0..<1] = U1((in_valid != 0) and (select == 0)) & 1
   mut out_valid__w2 = out_valid__w1
-  out_valid__w2#[1] = Unsigned(in_valid != 0 and select == 1) & 1
-  const t10 = `in`
+  out_valid__w2#[1..<2] = U1((in_valid != 0) and (select == 1)) & 1
+  const t10 = `in`#[0..<32]
   out_valid = out_valid__w2
   out = t10 | (t10 << 32)
 }

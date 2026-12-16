@@ -4,11 +4,142 @@ const br_flow_reg_both_p1 = import("br_flow_reg_both_p1.br_flow_reg_both_p1")
 const br_flow_reg_both_p2 = import("br_flow_reg_both_p2.br_flow_reg_both_p2")
 const br_amba = import("br_amba")
 
-pub mod br_amba_axil_msi::[timecheck=false,synth.abc_pre="&synch2 -K 6 -C 500; &dch -C 500"](clk:Clock, device_id_per_irq:U64, event_id_per_irq:U64, init_awready:U1, init_bresp:U2, init_bvalid:U1, init_wready:U1, irq:U4, msi_dest_addr:U32, msi_dest_idx:U4, msi_enable:U4, rst:U1, throttle_cntr_threshold:U4, throttle_en:U1) -> (error:U1@[], init_awaddr:U32@[], init_awvalid:U1@[], init_bready:U1@[], init_wdata:U32@[], init_wstrb:U4@[], init_wvalid:U1@[]) {
-  reg error:U1:[async=false, initial=0, reset_pin=rst]
-  reg irq_d:U4:[async=false, initial=0, reset_pin=rst]
-  reg pending_irq:U4:[async=false, initial=0, reset_pin=rst]
-  wire flow_reg_push_data_bits:U132 = nil
+pub mod br_amba_axil_msi::[timecheck=false](clk:Clock, rst:U1, irq:U4, msi_dest_addr:U32, msi_enable:U4, msi_dest_idx:U4, device_id_per_irq:U64, event_id_per_irq:U64, throttle_en:U1, throttle_cntr_threshold:U4, init_awready:U1, init_wready:U1, init_bresp:U2, init_bvalid:U1) -> (error:U1@[], init_awaddr:U32@[], init_awvalid:U1@[], init_wdata:U32@[], init_wstrb:U4@[], init_wvalid:U1@[], init_bready:U1@[]) {
+  reg error:U1:[initial=0, reset_pin=rst, async=false] = nil
+  reg irq_d:U4:[initial=0, reset_pin=rst, async=false] = nil
+  reg pending_irq:U4:[initial=0, reset_pin=rst, async=false] = nil
+  wire `flow_reg_push_data[0]`:U1 = nil
+  wire `flow_reg_push_data[1]`:U1 = nil
+  wire `flow_reg_push_data[2]`:U1 = nil
+  wire `flow_reg_push_data[3]`:U1 = nil
+  wire `flow_reg_push_data[4]`:U1 = nil
+  wire `flow_reg_push_data[5]`:U1 = nil
+  wire `flow_reg_push_data[6]`:U1 = nil
+  wire `flow_reg_push_data[7]`:U1 = nil
+  wire `flow_reg_push_data[8]`:U1 = nil
+  wire `flow_reg_push_data[9]`:U1 = nil
+  wire `flow_reg_push_data[10]`:U1 = nil
+  wire `flow_reg_push_data[11]`:U1 = nil
+  wire `flow_reg_push_data[12]`:U1 = nil
+  wire `flow_reg_push_data[13]`:U1 = nil
+  wire `flow_reg_push_data[14]`:U1 = nil
+  wire `flow_reg_push_data[15]`:U1 = nil
+  wire `flow_reg_push_data[16]`:U1 = nil
+  wire `flow_reg_push_data[17]`:U1 = nil
+  wire `flow_reg_push_data[18]`:U1 = nil
+  wire `flow_reg_push_data[19]`:U1 = nil
+  wire `flow_reg_push_data[20]`:U1 = nil
+  wire `flow_reg_push_data[21]`:U1 = nil
+  wire `flow_reg_push_data[22]`:U1 = nil
+  wire `flow_reg_push_data[23]`:U1 = nil
+  wire `flow_reg_push_data[24]`:U1 = nil
+  wire `flow_reg_push_data[25]`:U1 = nil
+  wire `flow_reg_push_data[26]`:U1 = nil
+  wire `flow_reg_push_data[27]`:U1 = nil
+  wire `flow_reg_push_data[28]`:U1 = nil
+  wire `flow_reg_push_data[29]`:U1 = nil
+  wire `flow_reg_push_data[30]`:U1 = nil
+  wire `flow_reg_push_data[31]`:U1 = nil
+  wire `flow_reg_push_data[32]`:U1 = nil
+  wire `flow_reg_push_data[33]`:U1 = nil
+  wire `flow_reg_push_data[34]`:U1 = nil
+  wire `flow_reg_push_data[35]`:U1 = nil
+  wire `flow_reg_push_data[36]`:U1 = nil
+  wire `flow_reg_push_data[37]`:U1 = nil
+  wire `flow_reg_push_data[38]`:U1 = nil
+  wire `flow_reg_push_data[39]`:U1 = nil
+  wire `flow_reg_push_data[40]`:U1 = nil
+  wire `flow_reg_push_data[41]`:U1 = nil
+  wire `flow_reg_push_data[42]`:U1 = nil
+  wire `flow_reg_push_data[43]`:U1 = nil
+  wire `flow_reg_push_data[44]`:U1 = nil
+  wire `flow_reg_push_data[45]`:U1 = nil
+  wire `flow_reg_push_data[46]`:U1 = nil
+  wire `flow_reg_push_data[47]`:U1 = nil
+  wire `flow_reg_push_data[48]`:U1 = nil
+  wire `flow_reg_push_data[49]`:U1 = nil
+  wire `flow_reg_push_data[50]`:U1 = nil
+  wire `flow_reg_push_data[51]`:U1 = nil
+  wire `flow_reg_push_data[52]`:U1 = nil
+  wire `flow_reg_push_data[53]`:U1 = nil
+  wire `flow_reg_push_data[54]`:U1 = nil
+  wire `flow_reg_push_data[55]`:U1 = nil
+  wire `flow_reg_push_data[56]`:U1 = nil
+  wire `flow_reg_push_data[57]`:U1 = nil
+  wire `flow_reg_push_data[58]`:U1 = nil
+  wire `flow_reg_push_data[59]`:U1 = nil
+  wire `flow_reg_push_data[60]`:U1 = nil
+  wire `flow_reg_push_data[61]`:U1 = nil
+  wire `flow_reg_push_data[62]`:U1 = nil
+  wire `flow_reg_push_data[63]`:U1 = nil
+  wire `flow_reg_push_data[64]`:U1 = nil
+  wire `flow_reg_push_data[65]`:U1 = nil
+  wire `flow_reg_push_data[66]`:U1 = nil
+  wire `flow_reg_push_data[67]`:U1 = nil
+  wire `flow_reg_push_data[68]`:U1 = nil
+  wire `flow_reg_push_data[69]`:U1 = nil
+  wire `flow_reg_push_data[70]`:U1 = nil
+  wire `flow_reg_push_data[71]`:U1 = nil
+  wire `flow_reg_push_data[72]`:U1 = nil
+  wire `flow_reg_push_data[73]`:U1 = nil
+  wire `flow_reg_push_data[74]`:U1 = nil
+  wire `flow_reg_push_data[75]`:U1 = nil
+  wire `flow_reg_push_data[76]`:U1 = nil
+  wire `flow_reg_push_data[77]`:U1 = nil
+  wire `flow_reg_push_data[78]`:U1 = nil
+  wire `flow_reg_push_data[79]`:U1 = nil
+  wire `flow_reg_push_data[80]`:U1 = nil
+  wire `flow_reg_push_data[81]`:U1 = nil
+  wire `flow_reg_push_data[82]`:U1 = nil
+  wire `flow_reg_push_data[83]`:U1 = nil
+  wire `flow_reg_push_data[84]`:U1 = nil
+  wire `flow_reg_push_data[85]`:U1 = nil
+  wire `flow_reg_push_data[86]`:U1 = nil
+  wire `flow_reg_push_data[87]`:U1 = nil
+  wire `flow_reg_push_data[88]`:U1 = nil
+  wire `flow_reg_push_data[89]`:U1 = nil
+  wire `flow_reg_push_data[90]`:U1 = nil
+  wire `flow_reg_push_data[91]`:U1 = nil
+  wire `flow_reg_push_data[92]`:U1 = nil
+  wire `flow_reg_push_data[93]`:U1 = nil
+  wire `flow_reg_push_data[94]`:U1 = nil
+  wire `flow_reg_push_data[95]`:U1 = nil
+  wire `flow_reg_push_data[96]`:U1 = nil
+  wire `flow_reg_push_data[97]`:U1 = nil
+  wire `flow_reg_push_data[98]`:U1 = nil
+  wire `flow_reg_push_data[99]`:U1 = nil
+  wire `flow_reg_push_data[100]`:U1 = nil
+  wire `flow_reg_push_data[101]`:U1 = nil
+  wire `flow_reg_push_data[102]`:U1 = nil
+  wire `flow_reg_push_data[103]`:U1 = nil
+  wire `flow_reg_push_data[104]`:U1 = nil
+  wire `flow_reg_push_data[105]`:U1 = nil
+  wire `flow_reg_push_data[106]`:U1 = nil
+  wire `flow_reg_push_data[107]`:U1 = nil
+  wire `flow_reg_push_data[108]`:U1 = nil
+  wire `flow_reg_push_data[109]`:U1 = nil
+  wire `flow_reg_push_data[110]`:U1 = nil
+  wire `flow_reg_push_data[111]`:U1 = nil
+  wire `flow_reg_push_data[112]`:U1 = nil
+  wire `flow_reg_push_data[113]`:U1 = nil
+  wire `flow_reg_push_data[114]`:U1 = nil
+  wire `flow_reg_push_data[115]`:U1 = nil
+  wire `flow_reg_push_data[116]`:U1 = nil
+  wire `flow_reg_push_data[117]`:U1 = nil
+  wire `flow_reg_push_data[118]`:U1 = nil
+  wire `flow_reg_push_data[119]`:U1 = nil
+  wire `flow_reg_push_data[120]`:U1 = nil
+  wire `flow_reg_push_data[121]`:U1 = nil
+  wire `flow_reg_push_data[122]`:U1 = nil
+  wire `flow_reg_push_data[123]`:U1 = nil
+  wire `flow_reg_push_data[124]`:U1 = nil
+  wire `flow_reg_push_data[125]`:U1 = nil
+  wire `flow_reg_push_data[126]`:U1 = nil
+  wire `flow_reg_push_data[127]`:U1 = nil
+  wire `flow_reg_push_data[128]`:U1 = nil
+  wire `flow_reg_push_data[129]`:U1 = nil
+  wire `flow_reg_push_data[130]`:U1 = nil
+  wire `flow_reg_push_data[131]`:U1 = nil
   wire flow_reg_push_data:U132 = nil
   wire pending_irq_next:U4 = nil
   wire flow_reg_push_ready:U4 = nil
@@ -20,57 +151,173 @@ pub mod br_amba_axil_msi::[timecheck=false,synth.abc_pre="&synch2 -K 6 -C 500; &
   if not (rst != 0) {
     irq_d = irq
   }
-  const t28 = ((msi_dest_idx & 1) << 32) | (device_id_per_irq#[0..=15] << 16) | event_id_per_irq#[0..=15]
-  flow_reg_push_data_bits#[0..<33] = t28#[0..<33]
-  const t98 = (((msi_dest_idx >> 1) & 1) << 32) | (device_id_per_irq#[16..=31] << 16) | event_id_per_irq#[16..=31]
-  flow_reg_push_data_bits#[33..<66] = t98#[0..<33]
-  const t168 = (((msi_dest_idx >> 2) & 1) << 32) | (device_id_per_irq#[32..=47] << 16) | event_id_per_irq#[32..=47]
-  flow_reg_push_data_bits#[66..<99] = t168#[0..<33]
-  const t238 = (((msi_dest_idx >> 3) & 1) << 32) | (device_id_per_irq#[48..=63] << 16) | event_id_per_irq#[48..=63]
-  flow_reg_push_data_bits#[99..<132] = t238#[0..<33]
-  const flow_reg_push_valid = pending_irq
-  mut _b2i_4 = if (~throttle_en) != 0 or U1(throttle_cntr_value == 0) != 0 { 1 } else { 0 }
-  const clear_to_send = _b2i_4
+  const t26 = ((msi_dest_idx & 1) << 32) | (device_id_per_irq#[0..<16] << 16) | event_id_per_irq#[0..<16]
+  `flow_reg_push_data[0]` = t26 & 1
+  `flow_reg_push_data[1]` = t26#[1..<2]
+  `flow_reg_push_data[2]` = t26#[2..<3]
+  `flow_reg_push_data[3]` = t26#[3..<4]
+  `flow_reg_push_data[4]` = t26#[4..<5]
+  `flow_reg_push_data[5]` = t26#[5..<6]
+  `flow_reg_push_data[6]` = t26#[6..<7]
+  `flow_reg_push_data[7]` = t26#[7..<8]
+  `flow_reg_push_data[8]` = t26#[8..<9]
+  `flow_reg_push_data[9]` = t26#[9..<10]
+  `flow_reg_push_data[10]` = t26#[10..<11]
+  `flow_reg_push_data[11]` = t26#[11..<12]
+  `flow_reg_push_data[12]` = t26#[12..<13]
+  `flow_reg_push_data[13]` = t26#[13..<14]
+  `flow_reg_push_data[14]` = t26#[14..<15]
+  `flow_reg_push_data[15]` = t26#[15..<16]
+  `flow_reg_push_data[16]` = t26#[16..<17]
+  `flow_reg_push_data[17]` = t26#[17..<18]
+  `flow_reg_push_data[18]` = t26#[18..<19]
+  `flow_reg_push_data[19]` = t26#[19..<20]
+  `flow_reg_push_data[20]` = t26#[20..<21]
+  `flow_reg_push_data[21]` = t26#[21..<22]
+  `flow_reg_push_data[22]` = t26#[22..<23]
+  `flow_reg_push_data[23]` = t26#[23..<24]
+  `flow_reg_push_data[24]` = t26#[24..<25]
+  `flow_reg_push_data[25]` = t26#[25..<26]
+  `flow_reg_push_data[26]` = t26#[26..<27]
+  `flow_reg_push_data[27]` = t26#[27..<28]
+  `flow_reg_push_data[28]` = t26#[28..<29]
+  `flow_reg_push_data[29]` = t26#[29..<30]
+  `flow_reg_push_data[30]` = t26#[30..<31]
+  `flow_reg_push_data[31]` = t26#[31..<32]
+  `flow_reg_push_data[32]` = t26#[32..<33]
+  const t63 = (msi_dest_idx#[1..<2] << 32) | (device_id_per_irq#[16..<32] << 16) | event_id_per_irq#[16..<32]
+  `flow_reg_push_data[33]` = t63 & 1
+  `flow_reg_push_data[34]` = t63#[1..<2]
+  `flow_reg_push_data[35]` = t63#[2..<3]
+  `flow_reg_push_data[36]` = t63#[3..<4]
+  `flow_reg_push_data[37]` = t63#[4..<5]
+  `flow_reg_push_data[38]` = t63#[5..<6]
+  `flow_reg_push_data[39]` = t63#[6..<7]
+  `flow_reg_push_data[40]` = t63#[7..<8]
+  `flow_reg_push_data[41]` = t63#[8..<9]
+  `flow_reg_push_data[42]` = t63#[9..<10]
+  `flow_reg_push_data[43]` = t63#[10..<11]
+  `flow_reg_push_data[44]` = t63#[11..<12]
+  `flow_reg_push_data[45]` = t63#[12..<13]
+  `flow_reg_push_data[46]` = t63#[13..<14]
+  `flow_reg_push_data[47]` = t63#[14..<15]
+  `flow_reg_push_data[48]` = t63#[15..<16]
+  `flow_reg_push_data[49]` = t63#[16..<17]
+  `flow_reg_push_data[50]` = t63#[17..<18]
+  `flow_reg_push_data[51]` = t63#[18..<19]
+  `flow_reg_push_data[52]` = t63#[19..<20]
+  `flow_reg_push_data[53]` = t63#[20..<21]
+  `flow_reg_push_data[54]` = t63#[21..<22]
+  `flow_reg_push_data[55]` = t63#[22..<23]
+  `flow_reg_push_data[56]` = t63#[23..<24]
+  `flow_reg_push_data[57]` = t63#[24..<25]
+  `flow_reg_push_data[58]` = t63#[25..<26]
+  `flow_reg_push_data[59]` = t63#[26..<27]
+  `flow_reg_push_data[60]` = t63#[27..<28]
+  `flow_reg_push_data[61]` = t63#[28..<29]
+  `flow_reg_push_data[62]` = t63#[29..<30]
+  `flow_reg_push_data[63]` = t63#[30..<31]
+  `flow_reg_push_data[64]` = t63#[31..<32]
+  `flow_reg_push_data[65]` = t63#[32..<33]
+  const t100 = (msi_dest_idx#[2..<3] << 32) | (device_id_per_irq#[32..<48] << 16) | event_id_per_irq#[32..<48]
+  `flow_reg_push_data[66]` = t100 & 1
+  `flow_reg_push_data[67]` = t100#[1..<2]
+  `flow_reg_push_data[68]` = t100#[2..<3]
+  `flow_reg_push_data[69]` = t100#[3..<4]
+  `flow_reg_push_data[70]` = t100#[4..<5]
+  `flow_reg_push_data[71]` = t100#[5..<6]
+  `flow_reg_push_data[72]` = t100#[6..<7]
+  `flow_reg_push_data[73]` = t100#[7..<8]
+  `flow_reg_push_data[74]` = t100#[8..<9]
+  `flow_reg_push_data[75]` = t100#[9..<10]
+  `flow_reg_push_data[76]` = t100#[10..<11]
+  `flow_reg_push_data[77]` = t100#[11..<12]
+  `flow_reg_push_data[78]` = t100#[12..<13]
+  `flow_reg_push_data[79]` = t100#[13..<14]
+  `flow_reg_push_data[80]` = t100#[14..<15]
+  `flow_reg_push_data[81]` = t100#[15..<16]
+  `flow_reg_push_data[82]` = t100#[16..<17]
+  `flow_reg_push_data[83]` = t100#[17..<18]
+  `flow_reg_push_data[84]` = t100#[18..<19]
+  `flow_reg_push_data[85]` = t100#[19..<20]
+  `flow_reg_push_data[86]` = t100#[20..<21]
+  `flow_reg_push_data[87]` = t100#[21..<22]
+  `flow_reg_push_data[88]` = t100#[22..<23]
+  `flow_reg_push_data[89]` = t100#[23..<24]
+  `flow_reg_push_data[90]` = t100#[24..<25]
+  `flow_reg_push_data[91]` = t100#[25..<26]
+  `flow_reg_push_data[92]` = t100#[26..<27]
+  `flow_reg_push_data[93]` = t100#[27..<28]
+  `flow_reg_push_data[94]` = t100#[28..<29]
+  `flow_reg_push_data[95]` = t100#[29..<30]
+  `flow_reg_push_data[96]` = t100#[30..<31]
+  `flow_reg_push_data[97]` = t100#[31..<32]
+  `flow_reg_push_data[98]` = t100#[32..<33]
+  const t137 = (msi_dest_idx#[3..<4] << 32) | (device_id_per_irq#[48..<0x40] << 16) | event_id_per_irq#[48..<0x40]
+  `flow_reg_push_data[99]` = t137 & 1
+  `flow_reg_push_data[100]` = t137#[1..<2]
+  `flow_reg_push_data[101]` = t137#[2..<3]
+  `flow_reg_push_data[102]` = t137#[3..<4]
+  `flow_reg_push_data[103]` = t137#[4..<5]
+  `flow_reg_push_data[104]` = t137#[5..<6]
+  `flow_reg_push_data[105]` = t137#[6..<7]
+  `flow_reg_push_data[106]` = t137#[7..<8]
+  `flow_reg_push_data[107]` = t137#[8..<9]
+  `flow_reg_push_data[108]` = t137#[9..<10]
+  `flow_reg_push_data[109]` = t137#[10..<11]
+  `flow_reg_push_data[110]` = t137#[11..<12]
+  `flow_reg_push_data[111]` = t137#[12..<13]
+  `flow_reg_push_data[112]` = t137#[13..<14]
+  `flow_reg_push_data[113]` = t137#[14..<15]
+  `flow_reg_push_data[114]` = t137#[15..<16]
+  `flow_reg_push_data[115]` = t137#[16..<17]
+  `flow_reg_push_data[116]` = t137#[17..<18]
+  `flow_reg_push_data[117]` = t137#[18..<19]
+  `flow_reg_push_data[118]` = t137#[19..<20]
+  `flow_reg_push_data[119]` = t137#[20..<21]
+  `flow_reg_push_data[120]` = t137#[21..<22]
+  `flow_reg_push_data[121]` = t137#[22..<23]
+  `flow_reg_push_data[122]` = t137#[23..<24]
+  `flow_reg_push_data[123]` = t137#[24..<25]
+  `flow_reg_push_data[124]` = t137#[25..<26]
+  `flow_reg_push_data[125]` = t137#[26..<27]
+  `flow_reg_push_data[126]` = t137#[27..<28]
+  `flow_reg_push_data[127]` = t137#[28..<29]
+  `flow_reg_push_data[128]` = t137#[29..<30]
+  `flow_reg_push_data[129]` = t137#[30..<31]
+  `flow_reg_push_data[130]` = t137#[31..<32]
+  `flow_reg_push_data[131]` = t137#[32..<33]
+  const flow_reg_push_valid__w1 = pending_irq
+  mut _b2i_3 = if ((~throttle_en) != 0) or (U1(throttle_cntr_value == 0) != 0) { 1 } else { 0 }
+  const clear_to_send__w1 = _b2i_3
   if not (rst != 0) {
-    error = U1(init_bvalid != 0 and true and init_bresp != br_amba.AxiRespOkay)
+    error = U1((init_bvalid != 0) and true and (init_bresp != br_amba.AxiRespOkay))
   }
   if not (rst != 0) {
     pending_irq = pending_irq_next
   }
-  pending_irq_next = (msi_enable & (pending_irq | (irq & (~irq_d)))) & (~(flow_reg_push_ready & flow_reg_push_valid)#[0..=3])
-  mut br_flow_mux_rr_stable = br_flow_mux_rr_stable_t::[name=br_flow_mux_rr_stable](clk=clk, rst=rst, push_valid=flow_reg_push_valid, push_data=flow_reg_push_data, pop_ready=flow_reg_pop_ready)
+  pending_irq_next = ((msi_enable & (pending_irq | (irq & (~irq_d))#[0..<4])#[0..<4])#[0..<4] & (~(flow_reg_push_ready & flow_reg_push_valid__w1)#[0..<4]#[0..=3]))#[0..<4]
+  mut br_flow_mux_rr_stable = br_flow_mux_rr_stable_t::[name=br_flow_mux_rr_stable](clk = clk, rst = rst, push_valid = flow_reg_push_valid__w1, push_data = flow_reg_push_data, pop_ready = flow_reg_pop_ready)
   flow_reg_push_ready = br_flow_mux_rr_stable.push_ready
-  mut br_counter_decr_throttle = br_counter_decr::[name=br_counter_decr_throttle](clk=clk, rst=rst, reinit=reinit_throttle_cntr, initial_value=throttle_cntr_threshold, decr_valid=br_flow_mux_rr_stable.pop_valid, decr=1)
+  mut br_counter_decr_throttle = br_counter_decr::[name=br_counter_decr_throttle](clk = clk, rst = rst, reinit = reinit_throttle_cntr, initial_value = throttle_cntr_threshold, decr_valid = br_flow_mux_rr_stable.pop_valid, decr = 1)
   throttle_cntr_value = br_counter_decr_throttle.value
-  mut _b2i_6 = if (~br_flow_mux_rr_stable.pop_valid#[0]) != 0 or flow_reg_pop_ready != 0 { 1 } else { 0 }
-  reinit_throttle_cntr = _b2i_6
-  mut _b2i_10 = if br_flow_mux_rr_stable.pop_valid != 0 and clear_to_send != 0 and write_addr_flow_reg_push_ready != 0 and write_data_flow_reg_push_ready != 0 {
-    1
-  } else {
-    0
-  }
-  const write_addr_flow_reg_push_valid = _b2i_10
-  mut _b2i_11 = if br_flow_mux_rr_stable.pop_valid != 0 and clear_to_send != 0 and write_addr_flow_reg_push_ready != 0 and write_data_flow_reg_push_ready != 0 {
-    1
-  } else {
-    0
-  }
-  const write_data_flow_reg_push_valid = _b2i_11
-  mut _b2i_12 = if write_addr_flow_reg_push_valid != 0 and write_addr_flow_reg_push_ready != 0 and write_data_flow_reg_push_valid != 0 and write_data_flow_reg_push_ready != 0 {
-    1
-  } else {
-    0
-  }
-  flow_reg_pop_ready = _b2i_12
-  mut br_flow_reg_both_write_addr = br_flow_reg_both_p1::[name=br_flow_reg_both_write_addr](clk=clk, rst=rst, push_valid=write_addr_flow_reg_push_valid, push_data=(((msi_dest_addr << 32) >> ((((br_flow_mux_rr_stable.pop_data >> 32) & 1)*32) + 32))#[0..=31] + ((br_flow_mux_rr_stable.pop_data >> 16)#[0..=15] << 2))#[0..=31], pop_ready=init_awready)
+  mut _b2i_5 = if ((~br_flow_mux_rr_stable.pop_valid#[0]) != 0) or (flow_reg_pop_ready != 0) { 1 } else { 0 }
+  reinit_throttle_cntr = _b2i_5
+  mut _b2i_9 = if (br_flow_mux_rr_stable.pop_valid != 0) and (clear_to_send__w1 != 0) and (write_addr_flow_reg_push_ready != 0) and (write_data_flow_reg_push_ready != 0) { 1 } else { 0 }
+  const write_addr_flow_reg_push_valid__w1 = _b2i_9
+  mut _b2i_10 = if (br_flow_mux_rr_stable.pop_valid != 0) and (clear_to_send__w1 != 0) and (write_addr_flow_reg_push_ready != 0) and (write_data_flow_reg_push_ready != 0) { 1 } else { 0 }
+  const write_data_flow_reg_push_valid__w1 = _b2i_10
+  mut _b2i_11 = if (write_addr_flow_reg_push_valid__w1 != 0) and (write_addr_flow_reg_push_ready != 0) and (write_data_flow_reg_push_valid__w1 != 0) and (write_data_flow_reg_push_ready != 0) { 1 } else { 0 }
+  flow_reg_pop_ready = _b2i_11
+  mut br_flow_reg_both_write_addr = br_flow_reg_both_p1::[name=br_flow_reg_both_write_addr](clk = clk, rst = rst, push_valid = write_addr_flow_reg_push_valid__w1, push_data = (((msi_dest_addr << 32) >> ((((br_flow_mux_rr_stable.pop_data >> 32) & 1) * 32) + 32))#[0..<32] + ((br_flow_mux_rr_stable.pop_data >> 16)#[0..<16]#[0..<16] << 2))#[0..<32], pop_ready = init_awready)
   write_addr_flow_reg_push_ready = br_flow_reg_both_write_addr.push_ready
-  mut br_flow_reg_both_write_data = br_flow_reg_both_p2::[name=br_flow_reg_both_write_data](clk=clk, rst=rst, push_valid=write_data_flow_reg_push_valid, push_data=(br_flow_mux_rr_stable.pop_data#[0..=15] << 4) | 15, pop_ready=init_wready)
+  mut br_flow_reg_both_write_data = br_flow_reg_both_p2::[name=br_flow_reg_both_write_data](clk = clk, rst = rst, push_valid = write_data_flow_reg_push_valid__w1, push_data = (br_flow_mux_rr_stable.pop_data#[0..<16]#[0..<16] << 4) | 15, pop_ready = init_wready)
   write_data_flow_reg_push_ready = br_flow_reg_both_write_data.push_ready
-  flow_reg_push_data = flow_reg_push_data_bits
+  flow_reg_push_data = (`flow_reg_push_data[131]` << 131) | (`flow_reg_push_data[130]` << 130) | (`flow_reg_push_data[129]` << 129) | (`flow_reg_push_data[128]` << 128) | (`flow_reg_push_data[127]` << 127) | (`flow_reg_push_data[126]` << 126) | (`flow_reg_push_data[125]` << 125) | (`flow_reg_push_data[124]` << 124) | (`flow_reg_push_data[123]` << 123) | (`flow_reg_push_data[122]` << 122) | (`flow_reg_push_data[121]` << 121) | (`flow_reg_push_data[120]` << 120) | (`flow_reg_push_data[119]` << 119) | (`flow_reg_push_data[118]` << 118) | (`flow_reg_push_data[117]` << 117) | (`flow_reg_push_data[116]` << 116) | (`flow_reg_push_data[115]` << 115) | (`flow_reg_push_data[114]` << 114) | (`flow_reg_push_data[113]` << 113) | (`flow_reg_push_data[112]` << 112) | (`flow_reg_push_data[111]` << 111) | (`flow_reg_push_data[110]` << 110) | (`flow_reg_push_data[109]` << 109) | (`flow_reg_push_data[108]` << 108) | (`flow_reg_push_data[107]` << 107) | (`flow_reg_push_data[106]` << 106) | (`flow_reg_push_data[105]` << 105) | (`flow_reg_push_data[104]` << 104) | (`flow_reg_push_data[103]` << 103) | (`flow_reg_push_data[102]` << 102) | (`flow_reg_push_data[101]` << 101) | (`flow_reg_push_data[100]` << 100) | (`flow_reg_push_data[99]` << 99) | (`flow_reg_push_data[98]` << 98) | (`flow_reg_push_data[97]` << 97) | (`flow_reg_push_data[96]` << 96) | (`flow_reg_push_data[95]` << 95) | (`flow_reg_push_data[94]` << 94) | (`flow_reg_push_data[93]` << 93) | (`flow_reg_push_data[92]` << 92) | (`flow_reg_push_data[91]` << 91) | (`flow_reg_push_data[90]` << 90) | (`flow_reg_push_data[89]` << 89) | (`flow_reg_push_data[88]` << 88) | (`flow_reg_push_data[87]` << 87) | (`flow_reg_push_data[86]` << 86) | (`flow_reg_push_data[85]` << 85) | (`flow_reg_push_data[84]` << 84) | (`flow_reg_push_data[83]` << 83) | (`flow_reg_push_data[82]` << 82) | (`flow_reg_push_data[81]` << 81) | (`flow_reg_push_data[80]` << 80) | (`flow_reg_push_data[79]` << 79) | (`flow_reg_push_data[78]` << 78) | (`flow_reg_push_data[77]` << 77) | (`flow_reg_push_data[76]` << 76) | (`flow_reg_push_data[75]` << 75) | (`flow_reg_push_data[74]` << 74) | (`flow_reg_push_data[73]` << 73) | (`flow_reg_push_data[72]` << 72) | (`flow_reg_push_data[71]` << 71) | (`flow_reg_push_data[70]` << 70) | (`flow_reg_push_data[69]` << 69) | (`flow_reg_push_data[68]` << 68) | (`flow_reg_push_data[67]` << 67) | (`flow_reg_push_data[66]` << 66) | (`flow_reg_push_data[65]` << 65) | (`flow_reg_push_data[64]` << 64) | (`flow_reg_push_data[63]` << 63) | (`flow_reg_push_data[62]` << 62) | (`flow_reg_push_data[61]` << 61) | (`flow_reg_push_data[60]` << 60) | (`flow_reg_push_data[59]` << 59) | (`flow_reg_push_data[58]` << 58) | (`flow_reg_push_data[57]` << 57) | (`flow_reg_push_data[56]` << 56) | (`flow_reg_push_data[55]` << 55) | (`flow_reg_push_data[54]` << 54) | (`flow_reg_push_data[53]` << 53) | (`flow_reg_push_data[52]` << 52) | (`flow_reg_push_data[51]` << 51) | (`flow_reg_push_data[50]` << 50) | (`flow_reg_push_data[49]` << 49) | (`flow_reg_push_data[48]` << 48) | (`flow_reg_push_data[47]` << 47) | (`flow_reg_push_data[46]` << 46) | (`flow_reg_push_data[45]` << 45) | (`flow_reg_push_data[44]` << 44) | (`flow_reg_push_data[43]` << 43) | (`flow_reg_push_data[42]` << 42) | (`flow_reg_push_data[41]` << 41) | (`flow_reg_push_data[40]` << 40) | (`flow_reg_push_data[39]` << 39) | (`flow_reg_push_data[38]` << 38) | (`flow_reg_push_data[37]` << 37) | (`flow_reg_push_data[36]` << 36) | (`flow_reg_push_data[35]` << 35) | (`flow_reg_push_data[34]` << 34) | (`flow_reg_push_data[33]` << 33) | (`flow_reg_push_data[32]` << 32) | (`flow_reg_push_data[31]` << 31) | (`flow_reg_push_data[30]` << 30) | (`flow_reg_push_data[29]` << 29) | (`flow_reg_push_data[28]` << 28) | (`flow_reg_push_data[27]` << 27) | (`flow_reg_push_data[26]` << 26) | (`flow_reg_push_data[25]` << 25) | (`flow_reg_push_data[24]` << 24) | (`flow_reg_push_data[23]` << 23) | (`flow_reg_push_data[22]` << 22) | (`flow_reg_push_data[21]` << 21) | (`flow_reg_push_data[20]` << 20) | (`flow_reg_push_data[19]` << 19) | (`flow_reg_push_data[18]` << 18) | (`flow_reg_push_data[17]` << 17) | (`flow_reg_push_data[16]` << 16) | (`flow_reg_push_data[15]` << 15) | (`flow_reg_push_data[14]` << 14) | (`flow_reg_push_data[13]` << 13) | (`flow_reg_push_data[12]` << 12) | (`flow_reg_push_data[11]` << 11) | (`flow_reg_push_data[10]` << 10) | (`flow_reg_push_data[9]` << 9) | (`flow_reg_push_data[8]` << 8) | (`flow_reg_push_data[7]` << 7) | (`flow_reg_push_data[6]` << 6) | (`flow_reg_push_data[5]` << 5) | (`flow_reg_push_data[4]` << 4) | (`flow_reg_push_data[3]` << 3) | (`flow_reg_push_data[2]` << 2) | (`flow_reg_push_data[1]` << 1) | `flow_reg_push_data[0]`
   init_awaddr = br_flow_reg_both_write_addr.pop_data
   init_awvalid = br_flow_reg_both_write_addr.pop_valid
-  init_wdata = (br_flow_reg_both_write_data.pop_data >> 4)#[0..=31]
-  init_wstrb = br_flow_reg_both_write_data.pop_data#[0..=3]
+  init_wdata = (br_flow_reg_both_write_data.pop_data >> 4)#[0..<32]
+  init_wstrb = br_flow_reg_both_write_data.pop_data#[0..<4]
   init_wvalid = br_flow_reg_both_write_data.pop_valid
   init_bready = 1
 }
